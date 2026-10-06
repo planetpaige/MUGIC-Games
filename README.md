@@ -1,1 +1,1 @@
-# MUGIC-Games-
+# MUGIC Games+ Capstone
