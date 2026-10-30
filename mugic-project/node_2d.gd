@@ -20,6 +20,7 @@ func _ready():
 	bluetooth_manager.initialize()
 
 func _on_initialized(success: bool, error: String):
+	print("Bluetooth initialized: ", success, " | Error: ", error)
 	if success:
 		bluetooth_manager.start_scan(10.0)
 
