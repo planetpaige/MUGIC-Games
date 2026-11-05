@@ -1,23 +1,41 @@
-extends Node2D
+extends Node
+
+@onready var connection_ui = $ControllerConnectionUI
+@onready var device_name_entry = $ControllerConnectionUI/DeviceNameEntry
+@onready var found_devices_text_list = $ControllerConnectionUI/FoundDevicesList
+@onready var disconnect_button = $ControllerConnectionUI/DisconnectButton
+@onready var play_button = $ControllerConnectionUI/PlayButton
+@onready var mugic: MugicParser = $MugicParser
+
+@onready var multiplayer_menu = $CanvasLayer/MultiplayerMenu
+@onready var room_entry = $CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/RoomEntry
 
 var bluetooth_manager: BluetoothManager
 var target_device_name = "muba4fb6" # this is Tracy's mugic as default
-var found_devices = [] # ble keeps track of discovered devices, don't need this
+var found_devices = [] # ble keeps track of discovered devices too but not sure where
 var target_device_info = {}
-var target_device
+var target_device : BleDevice
 const MUGIC_SERVICE = "00005501-0000-1000-8000-00805f9b34fb"
 const DATA_CHARACTERISTIC = "0000113b-0000-1000-8000-00805f9b34fb"
+
+const Player = preload("res://Player.tscn")
+const PORT = 6767 # gotta make sure whatever port we use is free
+var enet_peer = ENetMultiplayerPeer.new()
 
 func _ready():
 	bluetooth_manager = BluetoothManager.new()
 	add_child(bluetooth_manager)
 
+	# Connect bluetooth manager signals to handlers
 	bluetooth_manager.adapter_initialized.connect(_on_initialized)
 	bluetooth_manager.device_discovered.connect(_on_device_found)
 	bluetooth_manager.scan_stopped.connect(_on_scan_done)
 	bluetooth_manager.ble_event.connect(_on_ble_event)
 
 	bluetooth_manager.initialize()
+	
+	# Connect MugicParser signal to handler
+	mugic.flick_direction.connect(func(d): print("flick dir: ", d))
 
 func _on_initialized(success: bool, error: String):
 	print("Bluetooth initialized: ", success, " | Error: ", error)
@@ -28,7 +46,7 @@ func _on_device_found(info: Dictionary):
 	var name: String = info.get("name") if info.get("name") != null else ""
 	print("Found device: " + name + ", at address " + info.get("address"))
 	found_devices.append(info)
-	$RichTextLabel.text += "\n" + name;
+	found_devices_text_list.text += "\n" + name;
 	if name == target_device_name:
 		print("Target device found!")
 		bluetooth_manager.stop_scan()
@@ -43,30 +61,43 @@ func connect_to_target(address: String):
 	var device = bluetooth_manager.connect_device(address)
 	if device:
 		device.connected.connect(_on_connected)
+		device.disconnected.connect(_on_disconnected)
 		device.connect_async()
 
 func _on_services_found(services: Array):
-	print("Services Found.")
+	print("Services Found. Subscribing now.")
 	target_device.subscribe_characteristic(MUGIC_SERVICE, DATA_CHARACTERISTIC)
 	
 
 func _on_ble_event(event: Dictionary) -> void:
 	# React to getting data
 	if (event.operation == "notification" and event.phase == "received"):
-		print("Raw data: ")
-		print(event.data.hex_encode())
-		print("parsed data: ")
-		print(parse_osc(event.data))
+		# Parse the received raw data with parse_osc, then pass into MugicParser to get translation
+		var motion_data = mugic.process_packet(parse_osc(event.data))
+		if not motion_data.is_empty():
+			print(motion_data["yaw"], " ", 
+				motion_data["pitch"], " ", 
+				motion_data["roll"], " 
+				energy=", motion_data["energy"])
 
 func _on_connected():
 	if (target_device):
 		print("Device connected!")
+		disconnect_button.disabled = false
 		# Connect to relevant methods
 		target_device.services_discovered.connect(_on_services_found)
 		# target_device.connected.connect(_on_sensor_connected)
 		# target_device.characteristic_notified.connect(_on_something_update)
 		# Discover services
 		target_device.discover_services()
+		play_button.disabled = false
+
+func _on_disconnected():
+	# what to do when a device disconnects
+	print("Disconnected from device" + target_device_info["name"])
+	disconnect_button.disabled = true
+	target_device_info = {}
+	target_device = null
 
 # claude functions for parsing OSC
 func read_str(buf: PackedByteArray, off: int) -> Array:
@@ -94,14 +125,12 @@ func parse_osc(buf: PackedByteArray) -> PackedFloat32Array:
 		off += 4
 	return floats
 
-# mine own funcs
-
 # When "SCAN" button is pressed, restarts scan
 # Note: scan doesn't re-trigger
 # "device found" if already found from before
 func _on_enter_device_name() -> void:
 	print("Button pressed, looking for target")
-	target_device_name = $TextEdit.text
+	target_device_name = device_name_entry.text
 	for device in found_devices:
 		if (device.get("name") == target_device_name):
 			bluetooth_manager.stop_scan()
@@ -111,4 +140,32 @@ func _on_enter_device_name() -> void:
 			print(device)
 			return
 	bluetooth_manager.start_scan(10.0)
-			
+
+# when disconnect button is pressed
+func disconnect_controller():
+	target_device.disconnect()
+
+func _on_play_button_pressed() -> void:
+	connection_ui.hide()
+	multiplayer_menu.show()
+
+func _on_flick(d: Dictionary):
+	print("flicked dir: ", d)
+
+func _on_host_button_pressed() -> void:
+	multiplayer_menu.hide()
+	enet_peer.create_server(PORT)
+	multiplayer.multiplayer_peer = enet_peer
+	multiplayer.peer_connected.connect(add_player)
+	
+	add_player(multiplayer.get_unique_id())
+
+func _on_join_button_pressed() -> void:
+	multiplayer_menu.hide()
+	enet_peer.create_client("localhost", PORT)
+	multiplayer.multiplayer_peer = enet_peer
+
+func add_player(peer_id):
+	var player = Player.instanciate()
+	# player.name = str(peer_id)
+	add_child(player)
