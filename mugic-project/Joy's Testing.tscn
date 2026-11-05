@@ -1,17 +1,20 @@
 [gd_scene format=3 uid="uid://637dyf4tgjtq"]
 
+[ext_resource type="Script" uid="uid://dw1yntsokwfml" path="res://MovementTest.gd" id="1_r2jq1"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_ywndi"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ywndi"]
 
 [node name="Node3D" type="Node3D" unique_id=265822653]
+script = ExtResource("1_r2jq1")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1252493089]
+[node name="Object" type="MeshInstance3D" parent="." unique_id=1252493089]
 mesh = SubResource("BoxMesh_ywndi")
 
-[node name="RigidBody3D" type="RigidBody3D" parent="MeshInstance3D" unique_id=96251194]
+[node name="RigidBody3D" type="RigidBody3D" parent="Object" unique_id=96251194]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/RigidBody3D" unique_id=590275619]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Object/RigidBody3D" unique_id=590275619]
 shape = SubResource("BoxShape3D_ywndi")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1141833090]

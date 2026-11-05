@@ -23,6 +23,9 @@ const Player = preload("res://test-player.tscn")
 const PORT = 6767 # gotta make sure whatever port we use is free
 var enet_peer = ENetMultiplayerPeer.new()
 
+# Added a motion signal for data transmission across scenes
+signal motion_updated(data: Dictionary)
+
 func _ready():
 	bluetooth_manager = BluetoothManager.new()
 	add_child(bluetooth_manager)
@@ -75,6 +78,10 @@ func _on_ble_event(event: Dictionary) -> void:
 	if (event.operation == "notification" and event.phase == "received"):
 		# Parse the received raw data with parse_osc, then pass into MugicParser to get translation
 		var motion_data = mugic.process_packet(parse_osc(event.data))
+		
+		# Sending motion data to mini game scene
+		if not motion_data.is_empty():
+			motion_updated.emit(motion_data)
 		#if not motion_data.is_empty():
 			#print(motion_data["yaw"], " ", 
 				#motion_data["pitch"], " ", 
@@ -176,3 +183,30 @@ func add_player(peer_id):
 	var player = Player.instantiate()
 	player.name = str(peer_id)
 	preview_ui.add_child(player)
+
+
+# Link to Movement Test Scene
+const MOVEMENT_TEST = preload("res://Joy's Testing.tscn")
+
+var movement_test: Node3D
+
+
+func _on_movement_test_scene_pressed() -> void:
+	# Prevent opening multiple copies.
+	if is_instance_valid(movement_test):
+		return
+
+	# Hold the device in its neutral pose before pressing.
+	# Calibration requires a valid packet to have arrived.
+	mugic.calibrate()
+
+	movement_test = MOVEMENT_TEST.instantiate()
+	add_child(movement_test)
+
+	motion_updated.connect(
+		Callable(movement_test, "apply_motion")
+	)
+
+	connection_ui.hide()
+	multiplayer_menu.hide()
+	preview_ui.hide()

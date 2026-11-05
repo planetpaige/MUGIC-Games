@@ -66,6 +66,14 @@ grow_vertical = 0
 disabled = true
 text = "Play"
 
+[node name="MovementTestScene" type="Button" parent="ControllerConnectionUI" unique_id=350713225]
+layout_mode = 0
+offset_left = 929.0
+offset_top = 449.0
+offset_right = 1107.0
+offset_bottom = 480.0
+text = "Movement Test Scene"
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1218079504]
 
 [node name="MultiplayerMenu" type="PanelContainer" parent="CanvasLayer" unique_id=2144301227]
@@ -134,5 +142,6 @@ spawn_path = NodePath("../PreviewUI")
 [connection signal="pressed" from="ControllerConnectionUI/BLEScanButton" to="." method="_on_enter_device_name"]
 [connection signal="pressed" from="ControllerConnectionUI/DisconnectButton" to="." method="disconnect_controller"]
 [connection signal="pressed" from="ControllerConnectionUI/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="ControllerConnectionUI/MovementTestScene" to="." method="_on_movement_test_scene_pressed"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/HostButton" to="." method="_on_host_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
