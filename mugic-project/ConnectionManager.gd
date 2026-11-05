@@ -95,7 +95,7 @@ func _on_connected():
 
 func _on_disconnected():
 	# what to do when a device disconnects
-	print("Disconnected from device" + target_device_info["name"])
+	#print("Disconnected from device" + target_device_info["name"])
 	disconnect_button.disabled = true
 	target_device_info = {}
 	target_device = null
