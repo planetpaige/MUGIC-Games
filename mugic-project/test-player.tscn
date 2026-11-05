@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://brkfugg2vvrg"]
+
+[ext_resource type="Script" uid="uid://cp3wf5tfl0nog" path="res://test_player.gd" id="1_6pbi4"]
+
+[node name="TestPlayer" type="Node2D" unique_id=1368251978]
+script = ExtResource("1_6pbi4")
+
+[node name="Panel" type="Panel" parent="." unique_id=1829663485]
+offset_right = 40.0
+offset_bottom = 40.0

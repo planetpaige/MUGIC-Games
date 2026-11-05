@@ -111,10 +111,25 @@ placeholder_text = "Enter the room to join here..."
 alignment = 1
 
 [node name="PreviewUI" type="Control" parent="." unique_id=587318180]
+visible = false
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="PreviewUI" unique_id=841622849]
+layout_mode = 0
+offset_left = 486.0
+offset_top = 209.0
+offset_right = 671.0
+offset_bottom = 232.0
+text = "welcome to the preview"
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=993493285]
+_spawnable_scenes = PackedStringArray("uid://brkfugg2vvrg")
+spawn_path = NodePath("../PreviewUI")
 
 [connection signal="pressed" from="ControllerConnectionUI/BLEScanButton" to="." method="_on_enter_device_name"]
 [connection signal="pressed" from="ControllerConnectionUI/DisconnectButton" to="." method="disconnect_controller"]

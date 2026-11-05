@@ -6,6 +6,7 @@ extends Node
 @onready var disconnect_button = $ControllerConnectionUI/DisconnectButton
 @onready var play_button = $ControllerConnectionUI/PlayButton
 @onready var mugic: MugicParser = $MugicParser
+@onready var preview_ui = $PreviewUI
 
 @onready var multiplayer_menu = $CanvasLayer/MultiplayerMenu
 @onready var room_entry = $CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/RoomEntry
@@ -18,7 +19,7 @@ var target_device : BleDevice
 const MUGIC_SERVICE = "00005501-0000-1000-8000-00805f9b34fb"
 const DATA_CHARACTERISTIC = "0000113b-0000-1000-8000-00805f9b34fb"
 
-const Player = preload("res://Player.tscn")
+const Player = preload("res://test-player.tscn")
 const PORT = 6767 # gotta make sure whatever port we use is free
 var enet_peer = ENetMultiplayerPeer.new()
 
@@ -74,11 +75,11 @@ func _on_ble_event(event: Dictionary) -> void:
 	if (event.operation == "notification" and event.phase == "received"):
 		# Parse the received raw data with parse_osc, then pass into MugicParser to get translation
 		var motion_data = mugic.process_packet(parse_osc(event.data))
-		if not motion_data.is_empty():
-			print(motion_data["yaw"], " ", 
-				motion_data["pitch"], " ", 
-				motion_data["roll"], " 
-				energy=", motion_data["energy"])
+		#if not motion_data.is_empty():
+			#print(motion_data["yaw"], " ", 
+				#motion_data["pitch"], " ", 
+				#motion_data["roll"], 
+				#" energy=", motion_data["energy"])
 
 func _on_connected():
 	if (target_device):
@@ -154,18 +155,24 @@ func _on_flick(d: Dictionary):
 
 func _on_host_button_pressed() -> void:
 	multiplayer_menu.hide()
+	preview_ui.show()
 	enet_peer.create_server(PORT)
 	multiplayer.multiplayer_peer = enet_peer
+	
+	# Once a peer connects, spawn them in
 	multiplayer.peer_connected.connect(add_player)
 	
+	# Spawn in the current player
 	add_player(multiplayer.get_unique_id())
 
 func _on_join_button_pressed() -> void:
+	# Do not add player from here; players will spawn into client's side from MultiplayerSpawner
 	multiplayer_menu.hide()
+	preview_ui.show()
 	enet_peer.create_client("localhost", PORT)
 	multiplayer.multiplayer_peer = enet_peer
 
 func add_player(peer_id):
-	var player = Player.instanciate()
-	# player.name = str(peer_id)
-	add_child(player)
+	var player = Player.instantiate()
+	player.name = str(peer_id)
+	preview_ui.add_child(player)
