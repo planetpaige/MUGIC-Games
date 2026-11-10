@@ -1,0 +1,165 @@
+extends SceneTree
+## Run: Godot --headless --path mugic-project --script res://tests/test_movement.gd
+
+# Exercise the real connection scene/routing without starting the Bluetooth adapter.
+class OfflineConnection:
+	extends "res://ConnectionManager.gd"
+	func _ready() -> void:
+		pass
+
+var failures := 0
+var checks := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(description)
+
+
+func _key(code: Key, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	event.echo = echo
+	Input.parse_input_event(event)
+	await process_frame
+	event = InputEventKey.new()
+	event.physical_keycode = code
+	Input.parse_input_event(event)
+
+
+func _wait_ms(duration: int) -> void:
+	var deadline := Time.get_ticks_msec() + duration
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+
+
+func _run() -> void:
+	var base := MugicMovement.new()
+	base.keyboard_enabled = false
+	base.cooldown_seconds = 0.03
+	root.add_child(base)
+	_check(base.handle_action(&"flick"), "First action should be accepted")
+	_check(not base.handle_action(&"flick"), "Immediate repeat should hit cooldown")
+	# Cooldown uses wall time; a headless SceneTreeTimer can advance on startup delta.
+	await _wait_ms(40)
+	_check(base.handle_action(&"flick"), "Action should work after cooldown")
+	_check(not base.handle_action(&"unrelated"), "Unrelated actions must be ignored")
+	base.reset_movement()
+	base.movement_enabled = false
+	_check(not base.handle_action(&"flick"), "Disabled receiver must ignore actions")
+	base.movement_enabled = true
+	paused = true
+	_check(not base.handle_action(&"flick"), "Paused receiver must ignore actions")
+	paused = false
+	base.hide()
+	_check(not base.handle_action(&"flick"), "Hidden receiver must ignore actions")
+	base.free()
+
+	var main = load("res://ConnectionManager.tscn").instantiate()
+	main.set_script(OfflineConnection)
+	root.add_child(main)
+	main._on_movement_test_scene_pressed()
+	var scene = main.movement_test
+	var egg = scene.get_node("Object")
+	var completions := [0]
+	egg.egg_cracked.connect(func(_data): completions[0] += 1)
+	_check(not main.connection_ui.visible, "Opening test must hide connection UI")
+	main._on_movement_test_scene_pressed()
+	_check(main.movement_test == scene, "Opening test twice must reuse existing scene")
+	_check(main.motion_updated.get_connections().size() == 1, "Motion route must connect once")
+
+	main.motion_updated.emit({"pitch": 10.0, "yaw": 20.0, "roll": -30.0, "flick": false})
+	_check(egg.rotation_degrees.is_equal_approx(Vector3(10, 20, -30)), "Parsed orientation must reach object")
+	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit({"flick": true})
+	_check(completions[0] == 0 and egg.flick_count == 1, "One or held flick must not crack egg")
+	_check(scene.status_label.text.begins_with("Flicks: 1/2"), "First flick must show progress")
+	main.motion_updated.emit({"flick": false})
+	main.motion_updated.emit({"flick": true})
+	_check(egg.flick_count == 1, "Rapid second flick must hit cooldown")
+	await _wait_ms(270)
+	main.motion_updated.emit({"flick": true})
+	_check(egg.flick_count == 1, "Held spike must not count again after cooldown")
+	main.motion_updated.emit({"flick": false})
+	main.motion_updated.emit({"flick": true})
+	_check(completions[0] == 1 and egg.is_cracked, "Two distinct flicks must crack exactly once")
+	_check(scene.status_label.text.begins_with("Egg cracked!"), "Completion must update feedback")
+	_check(egg.material_override.albedo_color.is_equal_approx(Color(1.0, 0.7, 0.15)), "Completion must change color")
+	_check(not egg.crack_egg(), "Direct repeated callback must not duplicate completion")
+
+	await _key(KEY_R)
+	_check(not egg.is_cracked, "R must reset the egg")
+	main.motion_updated.emit({"flick": true})
+	_check(not egg.is_cracked, "Held flick after reset must not crack new egg")
+	main.motion_updated.emit({"flick": false})
+	main.motion_updated.emit({"flick": true})
+	_check(completions[0] == 1 and egg.flick_count == 1, "Reset must require a fresh two-flick sequence")
+	await _key(KEY_R)
+	_check(egg.flick_count == 0, "Reset must clear partial progress")
+
+	for cycle in range(3):
+		scene.get_node("TestUI/Panel/VBox/ResetButton").pressed.emit()
+		_check(not egg.is_cracked, "Reset button must clear completion")
+		await _key(KEY_SPACE, true)
+		_check(not egg.is_cracked, "Keyboard auto-repeat must not crack egg")
+		await _key(KEY_SPACE)
+		await _key(KEY_SPACE)
+		_check(not egg.is_cracked and egg.flick_count == 1, "Keyboard must require two spaced presses")
+		await _wait_ms(270)
+		await _key(KEY_SPACE)
+		await _key(KEY_SPACE)
+		_check(completions[0] == 2 + cycle, "Keyboard cycle must complete exactly once")
+	_check(main.motion_updated.get_connections().size() == 1, "Restarts must not duplicate motion subscriptions")
+
+	# Shorten only test tuning to check expiration without a slow test suite.
+	scene.reset_test()
+	egg.flick_window_seconds = 0.04
+	await _key(KEY_SPACE)
+	await _wait_ms(60)
+	_check(egg.flick_count == 0 and not egg.is_cracked, "Partial sequence must expire automatically")
+	_check(scene.status_label.text.begins_with("Flicks: 0/2"), "Expired sequence must clear HUD progress")
+	await _wait_ms(250)
+	await _key(KEY_SPACE)
+	_check(egg.flick_count == 1 and not egg.is_cracked, "Late second flick must start a new sequence")
+	egg.flick_window_seconds = 1.5
+
+	# Count is configurable, including restoring one-flick behavior.
+	scene.reset_test()
+	egg.required_flicks = 3
+	egg.cooldown_seconds = 0.0
+	await _key(KEY_SPACE)
+	await _key(KEY_SPACE)
+	_check(not egg.is_cracked, "Three-flick configuration must reject completion after two")
+	await _key(KEY_SPACE)
+	_check(egg.is_cracked and completions[0] == 5, "Three-flick configuration must complete on third")
+	scene.reset_test()
+	egg.required_flicks = 1
+	await _key(KEY_SPACE)
+	_check(egg.is_cracked and completions[0] == 6, "One-flick configuration must remain available")
+	egg.required_flicks = 2
+	egg.cooldown_seconds = 0.25
+
+	# Feed real parser output into the same production signal route.
+	scene.reset_test()
+	var neutral := PackedFloat32Array([0, 0, 1, 0, 0, 0])
+	main.mugic.process_packet(neutral)
+	main.mugic.calibrate()
+	main.motion_updated.emit(main.mugic.process_packet(neutral))
+	main.motion_updated.emit(main.mugic.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
+	_check(not egg.is_cracked and egg.flick_count == 1, "One parser energy spike must not crack egg")
+	main.motion_updated.emit(main.mugic.process_packet(neutral))
+	await _wait_ms(270)
+	main.motion_updated.emit(main.mugic.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
+	_check(egg.is_cracked and completions[0] == 7, "Two parser energy spikes must trigger egg callback")
+	# Let the parser's delayed flick_direction callback finish before freeing it.
+	await create_timer(0.2).timeout
+	main.free()
+	print("Movement tests: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures else 0)
