@@ -82,11 +82,6 @@ func _on_ble_event(event: Dictionary) -> void:
 		# Sending motion data to mini game scene
 		if not motion_data.is_empty():
 			motion_updated.emit(motion_data)
-		#if not motion_data.is_empty():
-			#print(motion_data["yaw"], " ", 
-				#motion_data["pitch"], " ", 
-				#motion_data["roll"], 
-				#" energy=", motion_data["energy"])
 
 func _on_connected():
 	if (target_device):
