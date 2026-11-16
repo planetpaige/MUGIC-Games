@@ -3,7 +3,7 @@ extends SceneTree
 
 # Exercise the real connection scene/routing without starting the Bluetooth adapter.
 class OfflineConnection:
-	extends "res://ConnectionManager.gd"
+	extends "res://scripts/ConnectionManager.gd"
 	func _ready() -> void:
 		pass
 
@@ -40,6 +40,56 @@ func _wait_ms(duration: int) -> void:
 		await process_frame
 
 
+func _test_mixing(main, scene) -> void:
+	var mix: MixingMovement = scene.mixing
+	var finished := [0]
+	mix.mixing_finished.connect(func(): finished[0] += 1)
+	_check(mix.visible and scene.progress_bar.value == 0, "Joy's scene must open ready to mix")
+	# Cross the +/-180 seam, flick, and change roll while yaw only jitters.
+	for yaw in [170, 179, -179, 175, 170]:
+		main.motion_updated.emit({"yaw": yaw, "roll": yaw, "flick": yaw == 179})
+	_check(mix.strokes == 0, "Jitter, wraparound and unrelated flicks must not mix")
+	for yaw in [-175, -160, -145, -130]:
+		main.motion_updated.emit({"yaw": yaw})
+	_check(mix.strokes == 1, "Slow travel across wrap and continuing one way must count once")
+	main.motion_updated.emit({"yaw": -155})
+	_check(mix.strokes == 1, "Short return from the turning point must not count")
+	main.motion_updated.emit({"yaw": -160})
+	_check(mix.strokes == 2 and scene.progress_bar.value == 2, "A full reverse stroke must update the bar")
+
+	await _key(KEY_R)
+	# Deliver synthetic sensor samples through the existing parser and scene signal.
+	for yaw in [0, -35, 0, -35, 0, -35, 0, -35]:
+		var packet := PackedFloat32Array([0, 0, 1, yaw, 0, 0])
+		main.motion_updated.emit(main.mugic.process_packet(packet))
+	_check(finished[0] == 1 and mix.is_mixed, "Alternating parsed yaw must complete once")
+	_check(scene.progress_bar.ratio == 1.0 and scene.status_label.text.begins_with("Batter mixed!"),
+		"Completion must fill the progress bar and update the message")
+	_check(not scene.device_model.is_cracked, "Mixing must leave the hidden egg alone")
+
+	for cycle in range(3):
+		scene.get_node("TestUI/Panel/VBox/ResetButton").pressed.emit()
+		await _key(KEY_SPACE, true)
+		_check(mix.strokes == 0 and not mix.is_mixed, "Restart must clear progress and ignore key repeat")
+		for stroke in range(mix.required_strokes + 1):
+			await _key(KEY_SPACE)
+		_check(mix.strokes == mix.required_strokes and finished[0] == cycle + 2,
+			"Keyboard must complete once per mix and stop at the target")
+
+	mix.mixing_axis = "roll"
+	scene.reset_test()
+	main.motion_updated.emit({"roll": 80, "yaw": 0})
+	main.motion_updated.emit({"roll": 80, "yaw": 100})
+	_check(mix.strokes == 0, "Reset must rebaseline and the roll setting must ignore yaw")
+	main.motion_updated.emit({"roll": 40})
+	_check(mix.strokes == 1, "Configured roll stroke must count")
+	scene.switch_button.pressed.emit()
+	_check(not mix.visible and not scene.progress_bar.visible, "Switch must show egg controls")
+	scene.switch_button.pressed.emit()
+	_check(mix.visible and mix.strokes == 0, "Reopening mixing must start fresh")
+	scene.switch_button.pressed.emit()
+
+
 func _run() -> void:
 	var base := MugicMovement.new()
 	base.keyboard_enabled = false
@@ -62,7 +112,7 @@ func _run() -> void:
 	_check(not base.handle_action(&"flick"), "Hidden receiver must ignore actions")
 	base.free()
 
-	var main = load("res://ConnectionManager.tscn").instantiate()
+	var main = load("res://scenes/ConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)
 	root.add_child(main)
 	main._on_movement_test_scene_pressed()
@@ -74,6 +124,10 @@ func _run() -> void:
 	main._on_movement_test_scene_pressed()
 	_check(main.movement_test == scene, "Opening test twice must reuse existing scene")
 	_check(main.motion_updated.get_connections().size() == 1, "Motion route must connect once")
+	await _test_mixing(main, scene)
+	# Exercise the two-flick rule independently of Joy's scene's one-flick override.
+	egg.required_flicks = 2
+	scene.reset_test()
 
 	main.motion_updated.emit({"pitch": 10.0, "yaw": 20.0, "roll": -30.0, "flick": false})
 	_check(egg.rotation_degrees.is_equal_approx(Vector3(10, 20, -30)), "Parsed orientation must reach object")

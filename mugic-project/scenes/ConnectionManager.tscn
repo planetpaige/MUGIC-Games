@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://c0cgq4ji3xpdc"]
 
-[ext_resource type="Script" uid="uid://cubv56c7ipqyy" path="res://ConnectionManager.gd" id="1_1p51s"]
-[ext_resource type="Script" uid="uid://dclawhyet62s6" path="res://MugicParser.gd" id="2_51q7f"]
+[ext_resource type="Script" uid="uid://cubv56c7ipqyy" path="res://scripts/ConnectionManager.gd" id="1_mdcsw"]
+[ext_resource type="Script" uid="uid://dclawhyet62s6" path="res://scripts/MugicParser.gd" id="2_tlba6"]
 
 [node name="ConnectionManager" type="Node2D" unique_id=1604942067]
-script = ExtResource("1_1p51s")
+script = ExtResource("1_mdcsw")
 
 [node name="MugicParser" type="Node" parent="." unique_id=613752989]
-script = ExtResource("2_51q7f")
+script = ExtResource("2_tlba6")
 metadata/_custom_type_script = "uid://dclawhyet62s6"
 
 [node name="ControllerConnectionUI" type="Control" parent="." unique_id=625712764]
@@ -136,7 +136,7 @@ offset_bottom = 232.0
 text = "welcome to the preview"
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=993493285]
-_spawnable_scenes = PackedStringArray("uid://brkfugg2vvrg")
+_spawnable_scenes = PackedStringArray("res://scenes/test-player.tscn")
 spawn_path = NodePath("../PreviewUI")
 
 [connection signal="pressed" from="ControllerConnectionUI/BLEScanButton" to="." method="_on_enter_device_name"]

@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://637dyf4tgjtq"]
+
+[ext_resource type="Script" uid="uid://dw1yntsokwfml" path="res://scripts/MovementTest.gd" id="1_0snmg"]
+[ext_resource type="Script" uid="uid://dgxcot2p2wyls" path="res://scripts/Mini Games/EggCrackingMovement.gd" id="2_0snmg"]
+[ext_resource type="Script" uid="uid://bd2wb2tc1dwqt" path="res://scripts/Mini Games/MixingMovement.gd" id="3_mix"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ywndi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ywndi"]
+
+[sub_resource type="StandardMaterial3D" id="BowlMaterial"]
+albedo_color = Color(0.22, 0.55, 0.62, 1)
+
+[sub_resource type="CylinderMesh" id="BowlMesh"]
+material = SubResource("BowlMaterial")
+top_radius = 0.85
+bottom_radius = 0.48
+height = 0.48
+
+[sub_resource type="StandardMaterial3D" id="BatterMaterial"]
+albedo_color = Color(0.97, 0.78, 0.45, 1)
+
+[sub_resource type="CylinderMesh" id="BatterMesh"]
+material = SubResource("BatterMaterial")
+top_radius = 0.78
+bottom_radius = 0.78
+height = 0.02
+
+[sub_resource type="CylinderMesh" id="SpoonMesh"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.8
+
+[node name="Node3D" type="Node3D" unique_id=265822653]
+script = ExtResource("1_0snmg")
+
+[node name="Object" type="MeshInstance3D" parent="." unique_id=1252493089]
+visible = false
+mesh = SubResource("BoxMesh_ywndi")
+script = ExtResource("2_0snmg")
+required_flicks = 1
+flick_window_seconds = 3.0
+
+[node name="RigidBody3D" type="RigidBody3D" parent="Object" unique_id=96251194]
+freeze = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Object/RigidBody3D" unique_id=590275619]
+shape = SubResource("BoxShape3D_ywndi")
+
+[node name="Mixing" type="Node3D" parent="." unique_id=2017357785]
+script = ExtResource("3_mix")
+follow_orientation = false
+
+[node name="Bowl" type="MeshInstance3D" parent="Mixing" unique_id=571076867]
+mesh = SubResource("BowlMesh")
+
+[node name="Batter" type="MeshInstance3D" parent="Mixing" unique_id=2088205826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("BatterMesh")
+
+[node name="SpoonPivot" type="Node3D" parent="Mixing" unique_id=1207573515]
+
+[node name="Spoon" type="MeshInstance3D" parent="Mixing/SpoonPivot" unique_id=853659454]
+transform = Transform3D(0.921061, 0.38941833, 0, -0.38941833, 0.921061, 0, 0, 0, 1, 0.35, 0.5, 0)
+mesh = SubResource("SpoonMesh")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1141833090]
+transform = Transform3D(1, 0, 0, 0, 0.92423886, 0.38181478, 0, -0.38181478, 0.92423886, 0, 1.7622006, 4)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=103899604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8269266, 1.7091184, 0)
+
+[node name="TestUI" type="CanvasLayer" parent="." unique_id=175166618]
+
+[node name="Panel" type="PanelContainer" parent="TestUI" unique_id=876859815]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 660.0
+offset_bottom = 140.0
+
+[node name="VBox" type="VBoxContainer" parent="TestUI/Panel" unique_id=1295058575]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="TestUI/Panel/VBox" unique_id=513650912]
+layout_mode = 2
+text = "Mixing"
+
+[node name="Status" type="Label" parent="TestUI/Panel/VBox" unique_id=2072398662]
+layout_mode = 2
+text = "Ready"
+
+[node name="MixProgress" type="ProgressBar" parent="TestUI/Panel/VBox" unique_id=883837323]
+layout_mode = 2
+
+[node name="ResetButton" type="Button" parent="TestUI/Panel/VBox" unique_id=1176583655]
+layout_mode = 2
+focus_mode = 0
+text = "Reset mix (R)"
+
+[node name="SwitchTest" type="Button" parent="TestUI/Panel/VBox" unique_id=673860707]
+layout_mode = 2
+focus_mode = 0
+text = "Try egg cracking"

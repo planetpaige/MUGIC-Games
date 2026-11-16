@@ -19,7 +19,7 @@ var target_device : BleDevice
 const MUGIC_SERVICE = "00005501-0000-1000-8000-00805f9b34fb"
 const DATA_CHARACTERISTIC = "0000113b-0000-1000-8000-00805f9b34fb"
 
-const Player = preload("res://test-player.tscn")
+const Player = preload("res://scenes/test-player.tscn")
 const PORT = 6767 # gotta make sure whatever port we use is free
 var enet_peer = ENetMultiplayerPeer.new()
 
@@ -181,7 +181,7 @@ func add_player(peer_id):
 
 
 # Link to Movement Test Scene
-const MOVEMENT_TEST = preload("res://Joy's Testing.tscn")
+const MOVEMENT_TEST = preload("res://scenes/Joy's Testing.tscn")
 
 var movement_test: Node3D
 
