@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_ysyts"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Pot Lid.obj" id="2_nw867"]
+
+[node name="Pot Lid" type="Node3D" unique_id=1501939955]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=492947078]
+material_override = ExtResource("1_ysyts")
+mesh = ExtResource("2_nw867")

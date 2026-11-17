@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_a0aop"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Sink.obj" id="2_tnosb"]
+
+[node name="Sink" type="Node3D" unique_id=1225094577]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=1100222484]
+material_override = ExtResource("1_a0aop")
+mesh = ExtResource("2_tnosb")

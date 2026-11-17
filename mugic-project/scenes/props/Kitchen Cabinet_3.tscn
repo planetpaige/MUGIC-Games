@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenTint.tres" id="1_06lyx"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Kitchen Cabinet_3.obj" id="2_yu6e6"]
+
+[node name="Kitchen Cabinet_3" type="Node3D" unique_id=268499781]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=65784776]
+material_override = ExtResource("1_06lyx")
+mesh = ExtResource("2_yu6e6")

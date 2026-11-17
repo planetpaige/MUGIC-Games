@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_1nwaf"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Apple.obj" id="2_jnfjc"]
+
+[node name="Apple" type="Node3D" unique_id=939200991]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=1715905284]
+material_override = ExtResource("1_1nwaf")
+mesh = ExtResource("2_jnfjc")

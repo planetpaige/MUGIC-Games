@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_hdc5c"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Cutting Board.obj" id="2_ppa4a"]
+
+[node name="Cutting Board" type="Node3D" unique_id=1224076828]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=2042966777]
+material_override = ExtResource("1_hdc5c")
+mesh = ExtResource("2_ppa4a")

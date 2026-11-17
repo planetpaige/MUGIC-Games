@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://kfyb10uby5ic"
+path="res://.godot/imported/Bowl.obj-a60c01d49c485f83ce991d1c0a33afcd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Bowl.obj-a60c01d49c485f83ce991d1c0a33afcd.mesh"]
+
+source_file="res://assets/Models/Bowl.obj"
+dest_files=["res://.godot/imported/Bowl.obj-a60c01d49c485f83ce991d1c0a33afcd.mesh", "res://.godot/imported/Bowl.obj-a60c01d49c485f83ce991d1c0a33afcd.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

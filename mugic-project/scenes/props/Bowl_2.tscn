@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_1sbiw"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Bowl_2.obj" id="2_h16ah"]
+
+[node name="Bowl_2" type="Node3D" unique_id=201519342]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=1650125702]
+material_override = ExtResource("1_1sbiw")
+mesh = ExtResource("2_h16ah")

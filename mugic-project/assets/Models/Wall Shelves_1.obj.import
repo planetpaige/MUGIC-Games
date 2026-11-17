@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://s8253dy0f5ye"
+path="res://.godot/imported/Wall Shelves_1.obj-fc8d600c527e797857161e7c8ff97805.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Wall Shelves_1.obj-fc8d600c527e797857161e7c8ff97805.mesh"]
+
+source_file="res://assets/Models/Wall Shelves_1.obj"
+dest_files=["res://.godot/imported/Wall Shelves_1.obj-fc8d600c527e797857161e7c8ff97805.mesh", "res://.godot/imported/Wall Shelves_1.obj-fc8d600c527e797857161e7c8ff97805.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

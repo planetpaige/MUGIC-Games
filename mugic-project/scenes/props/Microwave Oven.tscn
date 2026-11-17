@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_t16y3"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Microwave Oven.obj" id="2_irqxl"]
+
+[node name="Microwave Oven" type="Node3D" unique_id=1338571224]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=408349343]
+material_override = ExtResource("1_t16y3")
+mesh = ExtResource("2_irqxl")

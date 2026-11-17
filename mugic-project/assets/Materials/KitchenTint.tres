@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Materials/KitchenTint.gdshader" id="1_lxwwj"]
+[ext_resource type="Texture2D" path="res://assets/Textures/MaskLowPoly.png" id="2_rlgmo"]
+
+[resource]
+resource_name = "Kitchen cabinet colors"
+render_priority = 0
+shader = ExtResource("1_lxwwj")
+shader_parameter/mask_texture = ExtResource("2_rlgmo")
+shader_parameter/color_r = Color(0.6472209, 0.50957084, 0.28636143, 1)
+shader_parameter/color_g = Color(0.46045294, 0.37216273, 0.36135837, 1)
+shader_parameter/color_b = Color(0.6479105, 0.6479105, 0.6479105, 1)
+shader_parameter/color_a = Color(0.4574011, 0.46045294, 0.4579785, 1)

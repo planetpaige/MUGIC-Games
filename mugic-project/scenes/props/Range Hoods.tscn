@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_xs5i5"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Range Hoods.obj" id="2_232wr"]
+
+[node name="Range Hoods" type="Node3D" unique_id=1958595450]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=2063476317]
+material_override = ExtResource("1_xs5i5")
+mesh = ExtResource("2_232wr")

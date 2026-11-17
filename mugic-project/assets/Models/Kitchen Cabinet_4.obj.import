@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://clhulamy3ue3x"
+path="res://.godot/imported/Kitchen Cabinet_4.obj-c84d1835c51d3474a00b583b6397edaa.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kitchen Cabinet_4.obj-c84d1835c51d3474a00b583b6397edaa.mesh"]
+
+source_file="res://assets/Models/Kitchen Cabinet_4.obj"
+dest_files=["res://.godot/imported/Kitchen Cabinet_4.obj-c84d1835c51d3474a00b583b6397edaa.mesh", "res://.godot/imported/Kitchen Cabinet_4.obj-c84d1835c51d3474a00b583b6397edaa.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenAtlas.tres" id="1_2fx66"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Rug.obj" id="2_wjsc2"]
+
+[node name="Rug" type="Node3D" unique_id=1336663131]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=712076921]
+material_override = ExtResource("1_2fx66")
+mesh = ExtResource("2_wjsc2")

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Materials/KitchenTint.tres" id="1_67v8e"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/Wall Shelves_1.obj" id="2_lou6g"]
+
+[node name="Wall Shelves_1" type="Node3D" unique_id=258203605]
+
+[node name="Model" type="MeshInstance3D" parent="." unique_id=1360281359]
+material_override = ExtResource("1_67v8e")
+mesh = ExtResource("2_lou6g")
