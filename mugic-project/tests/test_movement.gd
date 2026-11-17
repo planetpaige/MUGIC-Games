@@ -45,21 +45,25 @@ func _test_mixing(main, scene) -> void:
 	var finished := [0]
 	mix.mixing_finished.connect(func(): finished[0] += 1)
 	_check(mix.visible and scene.progress_bar.value == 0, "Joy's scene must open ready to mix")
+	var threshold := mix.stroke_degrees
+	var start := 180.0 - threshold * 0.25
 	# Cross the +/-180 seam, flick, and change roll while yaw only jitters.
-	for yaw in [170, 179, -179, 175, 170]:
-		main.motion_updated.emit({"yaw": yaw, "roll": yaw, "flick": yaw == 179})
+	for fraction: float in [0.0, 0.2, 0.4, 0.1, 0.0]:
+		var yaw := wrapf(start + fraction * threshold, -180.0, 180.0)
+		main.motion_updated.emit({"yaw": yaw, "roll": yaw, "flick": fraction == 0.2})
 	_check(mix.strokes == 0, "Jitter, wraparound and unrelated flicks must not mix")
-	for yaw in [-175, -160, -145, -130]:
-		main.motion_updated.emit({"yaw": yaw})
+	for fraction: float in [0.5, 1.0, 1.5, 2.0]:
+		main.motion_updated.emit({"yaw": wrapf(start + fraction * threshold, -180.0, 180.0)})
 	_check(mix.strokes == 1, "Slow travel across wrap and continuing one way must count once")
-	main.motion_updated.emit({"yaw": -155})
+	main.motion_updated.emit({"yaw": wrapf(start + 1.25 * threshold, -180.0, 180.0)})
 	_check(mix.strokes == 1, "Short return from the turning point must not count")
-	main.motion_updated.emit({"yaw": -160})
+	main.motion_updated.emit({"yaw": wrapf(start + threshold, -180.0, 180.0)})
 	_check(mix.strokes == 2 and scene.progress_bar.value == 2, "A full reverse stroke must update the bar")
 
 	await _key(KEY_R)
 	# Deliver synthetic sensor samples through the existing parser and scene signal.
-	for yaw in [0, -35, 0, -35, 0, -35, 0, -35]:
+	for sample in range(mix.required_strokes + 2):
+		var yaw := -threshold - 1.0 if sample % 2 else 0.0
 		var packet := PackedFloat32Array([0, 0, 1, yaw, 0, 0])
 		main.motion_updated.emit(main.mugic.process_packet(packet))
 	_check(finished[0] == 1 and mix.is_mixed, "Alternating parsed yaw must complete once")
@@ -81,7 +85,7 @@ func _test_mixing(main, scene) -> void:
 	main.motion_updated.emit({"roll": 80, "yaw": 0})
 	main.motion_updated.emit({"roll": 80, "yaw": 100})
 	_check(mix.strokes == 0, "Reset must rebaseline and the roll setting must ignore yaw")
-	main.motion_updated.emit({"roll": 40})
+	main.motion_updated.emit({"roll": 80.0 - threshold - 1.0})
 	_check(mix.strokes == 1, "Configured roll stroke must count")
 	scene.switch_button.pressed.emit()
 	_check(not mix.visible and not scene.progress_bar.visible, "Switch must show egg controls")
