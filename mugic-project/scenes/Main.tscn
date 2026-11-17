@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://crevlnoqqn5a5"]
+
+[ext_resource type="PackedScene" uid="uid://cebkvpsqf2w4b" path="res://scenes/MainMenu.tscn" id="1_elqb8"]
+[ext_resource type="Script" uid="uid://unu5447cqw5d" path="res://scripts/main.gd" id="1_rvslj"]
+
+[node name="Main" type="Node3D" unique_id=2146684714]
+script = ExtResource("1_rvslj")
+
+[node name="MainMenu" parent="." unique_id=1233624839 instance=ExtResource("1_elqb8")]
