@@ -27,6 +27,9 @@ var enet_peer = ENetMultiplayerPeer.new()
 signal motion_updated(data: Dictionary)
 
 func _ready():
+	# debug only section
+	play_button.disabled = false
+	
 	bluetooth_manager = BluetoothManager.new()
 	add_child(bluetooth_manager)
 
@@ -205,3 +208,11 @@ func _on_movement_test_scene_pressed() -> void:
 	connection_ui.hide()
 	multiplayer_menu.hide()
 	preview_ui.hide()
+
+
+func _on_area_1_area_entered(area: Area2D) -> void:
+	area.get_parent().assign_role_one.rpc()
+
+
+func _on_area_2_area_entered(area: Area2D) -> void:
+	area.get_parent().assign_role_two.rpc()

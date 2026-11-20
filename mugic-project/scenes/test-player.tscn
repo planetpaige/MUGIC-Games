@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cp3wf5tfl0nog" path="res://scripts/test_player.gd" id="1_547dr"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ggstg"]
+size = Vector2(40.5, 40)
+
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_6pbi4"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -13,6 +16,16 @@ script = ExtResource("1_547dr")
 [node name="Panel" type="Panel" parent="." unique_id=1829663485]
 offset_right = 40.0
 offset_bottom = 40.0
+
+[node name="Label" type="Label" parent="." unique_id=1751827898]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1391157101]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1432308071]
+position = Vector2(19.75, 20)
+shape = SubResource("RectangleShape2D_ggstg")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1912632075]
 replication_config = SubResource("SceneReplicationConfig_6pbi4")
