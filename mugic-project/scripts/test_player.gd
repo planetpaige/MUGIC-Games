@@ -17,3 +17,11 @@ func _process(delta):
 func moveX(distance: float):
 	if not is_multiplayer_authority(): return
 	position = position + Vector2(distance, 0)
+
+@rpc("call_local")
+func assign_role_one():
+	$Label.text = "one"
+
+@rpc("call_local")
+func assign_role_two():
+	$Label.text = "two"

@@ -3,6 +3,12 @@
 [ext_resource type="Script" uid="uid://cubv56c7ipqyy" path="res://scripts/ConnectionManager.gd" id="1_mdcsw"]
 [ext_resource type="Script" uid="uid://dclawhyet62s6" path="res://scripts/MugicParser.gd" id="2_tlba6"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ggstg"]
+size = Vector2(215.75, 154.75)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wjc04"]
+size = Vector2(245, 155)
+
 [node name="ConnectionManager" type="Node2D" unique_id=1604942067]
 script = ExtResource("1_mdcsw")
 
@@ -144,8 +150,20 @@ offset_right = 671.0
 offset_bottom = 232.0
 text = "welcome to the preview"
 
+[node name="Area1" type="Area2D" parent="PreviewUI" unique_id=253725178]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PreviewUI/Area1" unique_id=487682191]
+position = Vector2(111, 79)
+shape = SubResource("RectangleShape2D_ggstg")
+
+[node name="Area2" type="Area2D" parent="PreviewUI" unique_id=1077764722]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PreviewUI/Area2" unique_id=988061820]
+position = Vector2(350, 77)
+shape = SubResource("RectangleShape2D_wjc04")
+
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=993493285]
-_spawnable_scenes = PackedStringArray("res://scenes/test-player.tscn")
+_spawnable_scenes = PackedStringArray("uid://brkfugg2vvrg")
 spawn_path = NodePath("../PreviewUI")
 
 [connection signal="pressed" from="ControllerConnectionUI/BLEScanButton" to="." method="_on_enter_device_name"]
@@ -155,3 +173,5 @@ spawn_path = NodePath("../PreviewUI")
 [connection signal="pressed" from="ControllerConnectionUI/KitchenTest" to="." method="_on_kitchen_test_pressed"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/HostButton" to="." method="_on_host_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
+[connection signal="area_entered" from="PreviewUI/Area1" to="." method="_on_area_1_area_entered"]
+[connection signal="area_entered" from="PreviewUI/Area2" to="." method="_on_area_2_area_entered"]
