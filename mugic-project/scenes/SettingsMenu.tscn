@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://ckxq4tsx2eqxq"]
+
+[ext_resource type="Script" uid="uid://dcmr0u6qsxu05" path="res://scripts/MainMenu.gd" id="1_yelko"]
+
+[node name="SettingsMenu" type="PanelContainer" unique_id=1233624839]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yelko")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1234233429]
+layout_mode = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1026474623]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="MarginContainer/VBoxContainer" unique_id=694837991]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+text = "Back"
+
+[node name="SettingsTitle" type="Label" parent="MarginContainer/VBoxContainer" unique_id=658988237]
+layout_mode = 2
+theme_override_font_sizes/font_size = 37
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="SectionHeaderContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1844326221]
+layout_mode = 2
+theme_override_constants/separation = 58
+
+[node name="Header1" type="Label" parent="MarginContainer/VBoxContainer/SectionHeaderContainer" unique_id=1190484321]
+layout_mode = 2
+text = "category 1"
+
+[node name="Header2" type="Label" parent="MarginContainer/VBoxContainer/SectionHeaderContainer" unique_id=1408282397]
+layout_mode = 2
+text = "category 2"
