@@ -1,5 +1,61 @@
 # Sprint #2 progress log
 
+## 2026-11-19 — Plain-language descriptions of lemonfish3's commits
+
+Reviewed the locally available Git history through `39d5e51`. This account has eight commits in the main branch history, covering October 30 through November 17, plus two November 5 recovery snapshots reachable through local references. Dates below use America/Los_Angeles time. These descriptions explain the changes recorded in each commit and give the team a readable account of the work leading into the first playable cooking loop.
+
+### October 30 — Created Joy's testing scene
+
+Created an empty 3D scene as a dedicated place to develop and try MUGIC interactions. Added a console message reporting whether Bluetooth initialization succeeded and any returned error, making connection problems easier to investigate. The scene initially contained only a `Node3D` root. [Commit dfe5723 — Adding joy's scene](https://github.com/planetpaige/MUGIC-Games/commit/dfe5723c29a7516f03ce86392a5a499c3928c9b9)
+
+### November 4 — Built the basic 3D test environment
+
+Added a visible cube, a rigid body with a box collision shape, a camera, and a directional light to Joy's scene. This established the basic environment for observing device movement in 3D. Also commented out a disconnect log statement that accessed the device's name. [Commit 090aca1 — setup 3d scene](https://github.com/planetpaige/MUGIC-Games/commit/090aca19fb70279c7a0cfa02ca5432fc2f666678)
+
+### November 5 — Connected MUGIC orientation to the test cube
+
+Added a Movement Test Scene button to the connection screen. Opening the test calibrates the device using the available sensor data, creates one copy of Joy's scene, and forwards parsed motion through the `motion_updated` signal. The cube uses pitch, yaw, and roll values to rotate around its three axes. The connection manager stays alive as the test scene's parent, and repeated button presses reuse the existing scene. A `LoadTestScene.gd` script was also introduced as an empty `Node` placeholder. [Commit e2be471 — Rotating cube testing scene](https://github.com/planetpaige/MUGIC-Games/commit/e2be471972669628e2619ffd0ca4f607866a2e51)
+
+### November 10 — Added reusable movement and egg cracking
+
+Created `MugicMovement.gd` to handle orientation, gesture cooldowns, keyboard input, and reset behavior for reusable 3D interactions. Added `EggCrackingMovement.gd` to count flicks within a configurable time window, clear incomplete sequences after a timeout, and report completion once per egg. The test scene gained progress text, a yellow completion color, and a reset button with an R shortcut. Space provides a keyboard equivalent for testing. [Commit b34bebc — Egg Cracking Movement](https://github.com/planetpaige/MUGIC-Games/commit/b34bebc8f36b8c9b1adeef4abe55621943d95389)
+
+The script defaults to two flicks within 1.5 seconds. The committed Joy's scene overrides those values to one flick and a 3-second window. This distinction matters when reproducing the earlier hardware-feedback notes below. The same commit added movement regression tests, the implementation specification, coding-agent instructions, and this sprint log.
+
+### November 15 — Added mixing and organized the project
+
+Created a mixing interaction that counts alternating strokes on a configurable yaw or roll axis. It measures angular travel across the ±180° boundary, requires a reversal after each accepted stroke, fills progress over six strokes by default, and stops accepting actions after completion. Space simulates strokes, and reset clears the accumulated movement and progress.
+
+Joy's scene gained a placeholder bowl, batter, spoon, progress bar, and a button for switching between mixing and egg cracking. The active test receives the input, and the spoon changes position around the bowl as progress advances. Scripts moved into `scripts/`, scenes moved into `scenes/`, and minigame scripts moved into `scripts/Mini Games/`. Scene, player-spawning, and test references were updated for those paths. Tests were extended to cover mixing, restarting, switching activities, and simulated parser input. [Commit a8a0b7a — Mixing movement and organize folder](https://github.com/planetpaige/MUGIC-Games/commit/a8a0b7af88638339a644fbecd1557618f436f7ba)
+
+### November 17 — Improved mixing tests and adjusted sensitivity
+
+Set Joy's mixing threshold to 10° per stroke and rotated the scene light to illuminate the bowl. Updated the tests to calculate their simulated movements from the configured threshold and required stroke count. This lets the same checks exercise jitter rejection, direction changes, angle wrapping, and completion as the Inspector tuning changes. [Commit 187f34d — add tests](https://github.com/planetpaige/MUGIC-Games/commit/187f34d9f77f46b98ae852ce06545e56d3690d8d)
+
+### November 17 — Added the low-poly kitchen and reusable props
+
+Imported the Low Poly Kitchen Furniture asset package, including 31 OBJ models, their Unity prefab descriptions, and two textures. Added a batch converter that creates editable Godot prop scenes with a `Node3D` root, a model child, and an assigned material. Existing generated scenes and materials are preserved when the converter runs again. Its conversion logic supports this package's single-mesh prefabs with identity transforms.
+
+Added a shared texture material for 22 props and a Godot tint shader/material for nine cabinet and shelf props. The shader recreates the package's color-mask calculation. Saved all 31 reusable prop scenes under `mugic-project/scenes/props/`.
+
+Assembled `Kitchen.tscn` with a floor, wall, camera, directional light, stove, refrigerator, table, sink, range hood, and upper and lower cabinets. This supplies the visual setting for the cooking prototype. The same commit raised Joy's mixing threshold from 10° to 25° per stroke. [Commit 56dd670 — Kitchen Environment Setup](https://github.com/planetpaige/MUGIC-Games/commit/56dd6703d708d30c041947bcd9d2bed0044b0597)
+
+### November 17 — Integrated the team's menu work
+
+Merged the kitchen work with PartiNoone's `919fe0d` commit, bringing in `Main.tscn`, `MainMenu.tscn`, menu scripts, and an autoload containing shared navigation signals. The menu contribution is authored by PartiNoone, and lemonfish3's merge incorporates it into the shared branch. The main controller's screen-opening methods remain placeholders. [Commit 39d5e51 — Merge main](https://github.com/planetpaige/MUGIC-Games/commit/39d5e51650a75478c6d2346785488267bb000ccd)
+
+### November 5 recovery snapshots
+
+Two additional local commits, `edb8cc9` and `9cdb341`, record a GitHub Desktop index snapshot and its associated saved working state. Both contain the same early level-selection scaffolding, an `item_list.gd` script extending `ItemList` and an empty `level_selection.tscn` with a `Node2D` root. They are outside the main branch ancestry and represent one saved work item.
+
+### Status of the first playable loop
+
+The reviewed commits provide connection and motion-input foundations, repeatable egg-cracking and mixing tests, a reusable prop library, and an assembled kitchen environment. Completing the requested loop still requires a connected single-player flow for choosing keyboard or device mode, collecting an egg, carrying and placing it at the stove, cracking it in context, completing a cooking timing minigame, and showing results with replay.
+
+At the reviewed revision, Joy's scene uses 25° yaw strokes with six strokes per mix and one flick per egg. The underlying scripts retain configurable defaults of 30° for mixing and two flicks within 1.5 seconds for cracking.
+
+This documentation update was checked against commit diffs, scene settings, and branch ancestry. Earlier test results below retain their original dates and scope. Runtime, physical-device, multiplayer, and exported-build checks were not rerun for this documentation update.
+
 ## 2026-11-10 — Hardware feedback: accidental egg cracking
 
 ### Report and chosen fix

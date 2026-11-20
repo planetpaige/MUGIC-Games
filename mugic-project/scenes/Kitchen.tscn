@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_4.tscn" id="9_8vo35"]
 [ext_resource type="PackedScene" path="res://scenes/props/Sink.tscn" id="10_5n0yj"]
 [ext_resource type="PackedScene" path="res://scenes/props/Range Hoods.tscn" id="11_p2cec"]
+[ext_resource type="PackedScene" path="res://scenes/KitchenPlayer.tscn" id="12_player"]
+[ext_resource type="Script" path="res://scripts/Kitchen.gd" id="13_kitchen"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3te3t"]
 albedo_color = Color(0.31172743, 0.28239655, 0.25673208, 1)
@@ -26,6 +28,7 @@ albedo_color = Color(0.25586882, 0.36102527, 0.36102527, 1)
 material = SubResource("StandardMaterial3D_fbtli")
 
 [node name="Kitchen" type="Node3D" unique_id=940440601]
+script = ExtResource("13_kitchen")
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=2046712855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0006842613, -0.0035779476, 0.0026772022)
@@ -35,8 +38,8 @@ mesh = SubResource("PlaneMesh_ywndi")
 transform = Transform3D(1, 0, 0, 0, 0.996003, 0.08931944, 0, -0.08931944, 0.996003, 0, 4.6080575, 6.930225)
 light_energy = 1.789
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1418189346]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0128334, 1.5331967, 2.3770611)
+[node name="KitchenPlayer" parent="." instance=ExtResource("12_player")]
+position = Vector3(-1.8, 0.1, 2)
 
 [node name="Walls" type="Node3D" parent="." unique_id=126076544]
 

@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/KitchenPlayer.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/MugicPlayerInput.gd" id="2_motion"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="PlayerMaterial"]
+albedo_color = Color(0.2, 0.65, 0.9, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh"]
+material = SubResource("PlayerMaterial")
+radius = 0.3
+height = 1.8
+
+[node name="KitchenPlayer" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="MugicInput" type="Node" parent="."]
+script = ExtResource("2_motion")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape")
+
+[node name="Capsule" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0)
+layers = 2
+mesh = SubResource("CapsuleMesh")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.6, 0)
+current = true
+cull_mask = 1048573
+near = 0.05
+
+[node name="Controls" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Controls"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 660.0
+
+[node name="VBox" type="VBoxContainer" parent="Controls/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Status" type="Label" parent="Controls/Panel/VBox"]
+layout_mode = 2
+text = "WALK | Waiting for MUGIC — keyboard available"
+
+[node name="Hint" type="Label" parent="Controls/Panel/VBox"]
+layout_mode = 2
+text = "Walk — pitch forward/back, roll sideways, yaw to turn
+Look — pitch up/down, yaw to turn; return to neutral after switching
+WASD — Walk    Arrow keys — Look    Hold neutral and press C to recenter"
+
+[node name="Buttons" type="HBoxContainer" parent="Controls/Panel/VBox"]
+layout_mode = 2
+
+[node name="Mode" type="Button" parent="Controls/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Switch to Look (M)"
+
+[node name="Recenter" type="Button" parent="Controls/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Recenter (C)"
+
+[node name="Reset" type="Button" parent="Controls/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Reset player (R)"
+
+[node name="Back" type="Button" parent="Controls/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Back to connection (Esc)"
+
+[node name="Inversions" type="HBoxContainer" parent="Controls/Panel/VBox"]
+layout_mode = 2
+
+[node name="Pitch" type="CheckBox" parent="Controls/Panel/VBox/Inversions"]
+layout_mode = 2
+focus_mode = 0
+text = "Invert pitch"
+
+[node name="Roll" type="CheckBox" parent="Controls/Panel/VBox/Inversions"]
+layout_mode = 2
+focus_mode = 0
+text = "Invert roll"
+
+[node name="Yaw" type="CheckBox" parent="Controls/Panel/VBox/Inversions"]
+layout_mode = 2
+focus_mode = 0
+text = "Invert yaw"
+
+[node name="Calibration" type="HBoxContainer" parent="Controls/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Controls/Panel/VBox/Calibration"]
+layout_mode = 2
+text = "Auto recenter interval (0 = off)"
+
+[node name="Interval" type="HSlider" parent="Controls/Panel/VBox/Calibration"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+max_value = 60.0
+step = 0.5
+value = 3.0
+tooltip_text = "Makes your current MUGIC pose neutral each interval, including while tilted. Stale input pauses recalibration."
+
+[node name="Value" type="Label" parent="Controls/Panel/VBox/Calibration"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "3.0 s"

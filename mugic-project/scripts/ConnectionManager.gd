@@ -101,6 +101,8 @@ func _on_disconnected():
 	disconnect_button.disabled = true
 	target_device_info = {}
 	target_device = null
+	if is_instance_valid(kitchen_test):
+		kitchen_test.clear_motion()
 
 # claude functions for parsing OSC
 func read_str(buf: PackedByteArray, off: int) -> Array:
@@ -182,13 +184,15 @@ func add_player(peer_id):
 
 # Link to Movement Test Scene
 const MOVEMENT_TEST = preload("res://scenes/Joy's Testing.tscn")
+const KITCHEN_TEST = preload("res://scenes/Kitchen.tscn")
 
 var movement_test: Node3D
+var kitchen_test: Node3D
 
 
 func _on_movement_test_scene_pressed() -> void:
 	# Prevent opening multiple copies.
-	if is_instance_valid(movement_test):
+	if is_instance_valid(movement_test) or is_instance_valid(kitchen_test):
 		return
 
 	# Hold the device in its neutral pose before pressing.
@@ -205,3 +209,27 @@ func _on_movement_test_scene_pressed() -> void:
 	connection_ui.hide()
 	multiplayer_menu.hide()
 	preview_ui.hide()
+
+
+func _on_kitchen_test_pressed() -> void:
+	if is_instance_valid(kitchen_test) or is_instance_valid(movement_test):
+		return
+	mugic.calibrate()
+	kitchen_test = KITCHEN_TEST.instantiate()
+	kitchen_test.back_requested.connect(_close_kitchen_test, CONNECT_DEFERRED)
+	add_child(kitchen_test)
+	motion_updated.connect(Callable(kitchen_test, "apply_motion"))
+	connection_ui.hide()
+	multiplayer_menu.hide()
+	preview_ui.hide()
+
+
+func _close_kitchen_test() -> void:
+	if not is_instance_valid(kitchen_test):
+		return
+	motion_updated.disconnect(Callable(kitchen_test, "apply_motion"))
+	kitchen_test.clear_motion()
+	remove_child(kitchen_test)
+	kitchen_test.queue_free()
+	kitchen_test = null
+	connection_ui.show()
