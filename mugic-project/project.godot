@@ -15,10 +15,6 @@ run/main_scene="uid://c0cgq4ji3xpdc"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
-[autoload]
-
-globals="*uid://d0h7lq18y4qt0"
-
 [editor_plugins]
 
 enabled=PackedStringArray()
