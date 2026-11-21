@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://b1t31o7hbgc1l"]
+
+[node name="ControllerSetupMenu" type="Panel" unique_id=657697772]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1080205067]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1093313238]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1329250484]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+text = "Back"
+
+[node name="ConnectionStatusLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1224755619]
+layout_mode = 2
+theme_override_font_sizes/font_size = 37
+text = "Connecting..."
+horizontal_alignment = 1
+
+[node name="InstructionsLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=225252271]
+visible = false
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Please turn on Bluetooth on your device, and turn on your MUGIC controller. The MUGIC controller should be flashing green."
+autowrap_mode = 2
+
+[node name="ConnectableDevicesList" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1755676206]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 58
