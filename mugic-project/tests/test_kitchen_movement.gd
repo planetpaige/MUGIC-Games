@@ -174,6 +174,15 @@ func _run() -> void:
 	var main = load("res://scenes/ConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)
 	root.add_child(main)
+	# Both role handlers and the kitchen button must survive merging this scene.
+	# call_local RPCs exercise local role changes without starting a network peer.
+	main.add_player(1)
+	var role_player = main.preview_ui.get_node("1")
+	main.get_node("PreviewUI/Area1").area_entered.emit(role_player.get_node("Area2D"))
+	_check(role_player.get_node("Label").text == "one", "Role area one must retain its connected handler")
+	main.get_node("PreviewUI/Area2").area_entered.emit(role_player.get_node("Area2D"))
+	_check(role_player.get_node("Label").text == "two", "Role area two must retain its connected handler")
+	role_player.free()
 	var neutral_packet := PackedFloat32Array([0, 0, 1, 0, 0, 0])
 	main.mugic.process_packet(neutral_packet)
 	main.get_node("ControllerConnectionUI/KitchenTest").pressed.emit()

@@ -212,3 +212,35 @@ func _on_movement_test_scene_pressed() -> void:
 	connection_ui.hide()
 	multiplayer_menu.hide()
 	preview_ui.hide()
+
+
+func _on_kitchen_test_pressed() -> void:
+	if is_instance_valid(kitchen_test) or is_instance_valid(movement_test):
+		return
+	mugic.calibrate()
+	kitchen_test = KITCHEN_TEST.instantiate()
+	kitchen_test.back_requested.connect(_close_kitchen_test, CONNECT_DEFERRED)
+	add_child(kitchen_test)
+	motion_updated.connect(Callable(kitchen_test, "apply_motion"))
+	connection_ui.hide()
+	multiplayer_menu.hide()
+	preview_ui.hide()
+
+
+func _close_kitchen_test() -> void:
+	if not is_instance_valid(kitchen_test):
+		return
+	motion_updated.disconnect(Callable(kitchen_test, "apply_motion"))
+	kitchen_test.clear_motion()
+	remove_child(kitchen_test)
+	kitchen_test.queue_free()
+	kitchen_test = null
+	connection_ui.show()
+
+
+func _on_area_1_area_entered(area: Area2D) -> void:
+	area.get_parent().assign_role_one.rpc()
+
+
+func _on_area_2_area_entered(area: Area2D) -> void:
+	area.get_parent().assign_role_two.rpc()
