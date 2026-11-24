@@ -73,33 +73,138 @@ transform = Transform3D(0.90044713, 0.3267811, -0.2870699, 0, 0.6599831, 0.75128
 
 [node name="TestUI" type="CanvasLayer" parent="." unique_id=175166618]
 
-[node name="Panel" type="PanelContainer" parent="TestUI" unique_id=876859815]
+[node name="HUD" type="Control" parent="TestUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="TestUI/HUD" unique_id=876859815]
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 660.0
-offset_bottom = 140.0
 
-[node name="VBox" type="VBoxContainer" parent="TestUI/Panel" unique_id=1295058575]
+[node name="VBox" type="VBoxContainer" parent="TestUI/HUD/Panel" unique_id=1295058575]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="TestUI/Panel/VBox" unique_id=513650912]
+[node name="MixFeedback" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback"]
 layout_mode = 2
 text = "Mixing"
 
-[node name="Status" type="Label" parent="TestUI/Panel/VBox" unique_id=2072398662]
-layout_mode = 2
-text = "Ready"
-
-[node name="MixProgress" type="ProgressBar" parent="TestUI/Panel/VBox" unique_id=883837323]
+[node name="MixActive" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox/MixFeedback"]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ResetButton" type="Button" parent="TestUI/Panel/VBox" unique_id=1176583655]
+[node name="ProgressRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/MixFeedback/MixActive"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback/MixActive/ProgressRow"]
+layout_mode = 2
+text = "Strokes"
+
+[node name="MixCount" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback/MixActive/ProgressRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0/6"
+
+[node name="YawHint" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback/MixActive"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Yaw left and right, or tap Space."
+
+[node name="RollHint" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback/MixActive"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Roll left and right, or tap Space."
+
+[node name="MixComplete" type="Label" parent="TestUI/HUD/Panel/VBox/MixFeedback"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Batter mixed! Press R to mix again."
+
+[node name="MixProgress" type="ProgressBar" parent="TestUI/HUD/Panel/VBox/MixFeedback" unique_id=883837323]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 6.0
+
+[node name="EggFeedback" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+layout_mode = 2
+text = "Egg cracking"
+
+[node name="EggActive" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ProgressRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
+layout_mode = 2
+text = "Flicks"
+
+[node name="EggCount" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0/1"
+
+[node name="Hint" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+text = "Flick MUGIC or press Space to reach the required count."
+
+[node name="WindowRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+layout_mode = 2
+text = "Complete within"
+
+[node name="EggWindow" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3.0"
+
+[node name="Unit" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+layout_mode = 2
+text = "seconds"
+
+[node name="EggComplete" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Egg cracked! Press R or Reset test to try again."
+
+[node name="ResetButton" type="Button" parent="TestUI/HUD/Panel/VBox" unique_id=1176583655]
+unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "Reset mix (R)"
+text = "Reset test (R)"
 
-[node name="SwitchTest" type="Button" parent="TestUI/Panel/VBox" unique_id=673860707]
+[node name="SwitchTest" type="Button" parent="TestUI/HUD/Panel/VBox" unique_id=673860707]
+unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "Try egg cracking"
+text = "Switch mixing / egg cracking"
+
+[connection signal="egg_cracked" from="Object" to="." method="_on_egg_cracked"]
+[connection signal="flick_progress_changed" from="Object" to="." method="_on_flick_progress_changed"]
+[connection signal="mix_progress_changed" from="Mixing" to="." method="_on_mix_progress_changed"]
+[connection signal="mixing_finished" from="Mixing" to="." method="_on_mixing_finished"]
+[connection signal="pressed" from="TestUI/HUD/Panel/VBox/ResetButton" to="." method="reset_test"]
+[connection signal="pressed" from="TestUI/HUD/Panel/VBox/SwitchTest" to="." method="_switch_test"]

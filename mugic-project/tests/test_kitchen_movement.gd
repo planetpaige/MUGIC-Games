@@ -189,11 +189,19 @@ func _run() -> void:
 	var kitchen = main.kitchen_test
 	var player = kitchen.get_node("KitchenPlayer")
 	var mapping = player.motion_input
-	var interval: HSlider = player.get_node("Controls/Panel/VBox/Calibration/Interval")
+	_check(kitchen.get_node("Controls/HUD") is Control
+		and kitchen.get_node("Controls/HUD").owner == kitchen,
+		"Kitchen UI must be owned by the kitchen scene for direct editor changes")
+	_check(player.find_children("*", "Control", true, false).is_empty(),
+		"Reusable player scene must work independently of the kitchen UI")
+	kitchen.get_node("%WalkMode").text = "Edited walk label"
+	kitchen.get_node("%Mode").text = "Edited mode button"
+	kitchen.get_node("%RecalibrationOff").text = "Disabled"
+	var interval: HSlider = kitchen.get_node("%RecalibrationInterval")
 	_check(interval.value == 3.0, "Kitchen UI must show the default recalibration interval")
 	interval.value = 0.0
 	_check(mapping.auto_recalibration_seconds == 0.0
-		and player.get_node("Controls/Panel/VBox/Calibration/Value").text == "Off",
+		and kitchen.get_node("%RecalibrationOff").visible,
 		"The live setting must disable recalibration and show Off")
 	interval.value = 5.0
 	_check(mapping.auto_recalibration_seconds == 5.0, "The live setting must update the mapper")
@@ -205,6 +213,12 @@ func _run() -> void:
 		"Repeated test opening must keep a single active scene")
 	_check(main.motion_updated.get_connections().size() == 1, "Kitchen must subscribe once")
 	await _frames(45)
+	_check(kitchen.get_node("%WalkMode").text == "Edited walk label"
+		and kitchen.get_node("%Mode").text == "Edited mode button"
+		and kitchen.get_node("%RecalibrationOff").text == "Disabled",
+		"State updates must preserve text authored in Control nodes")
+	_check(kitchen.get_node("%Mode").pressed.get_connections().size() == 1,
+		"Scene-wired mode button must have one callback")
 	_check(player.is_on_floor(), "Player must settle on the kitchen floor")
 	_check(root.get_camera_3d() == player.camera, "Kitchen must activate the player camera")
 	player.position = Vector3(-3.5, 0.01, 3.5)
@@ -222,6 +236,10 @@ func _run() -> void:
 	await _key(KEY_M)
 	await _key(KEY_M, false)
 	_check(mapping.look_mode, "M must switch to Look mode")
+	await _frames(1)
+	_check(kitchen.get_node("%LookMode").visible and not kitchen.get_node("%WalkMode").visible
+		and kitchen.get_node("%Mode").text == "Edited mode button",
+		"Mode changes must switch scene labels without rewriting button text")
 	main.motion_updated.emit(_sample())
 	main.motion_updated.emit(_sample(30, 30))
 	await _key(KEY_W)
@@ -233,11 +251,11 @@ func _run() -> void:
 	await _key(KEY_C)
 	await _key(KEY_C, false)
 	_check(mapping.angles == Vector3.ZERO and mapping.look == Vector2.ZERO, "C must recenter the current sensor pose")
-	player.get_node("Controls/Panel/VBox/Buttons/Mode").pressed.emit()
+	kitchen.get_node("%Mode").pressed.emit()
 	_check(not mapping.look_mode, "Mode button must return to Walk")
-	player.get_node("Controls/Panel/VBox/Inversions/Pitch").button_pressed = true
+	kitchen.get_node("%InvertPitch").button_pressed = true
 	_check(mapping.invert_pitch, "Live inversion checkbox must update the mapping")
-	player.get_node("Controls/Panel/VBox/Inversions/Pitch").button_pressed = false
+	kitchen.get_node("%InvertPitch").button_pressed = false
 	mapping.disconnect_motion()
 	mapping.recenter()
 	main.motion_updated.emit(_sample())
@@ -270,7 +288,7 @@ func _run() -> void:
 		await _frames(2)
 		_check(main.motion_updated.get_connections().size() == 1, "Reopening must create exactly one receiver")
 		_check(not main.kitchen_test.get_node("KitchenPlayer/MugicInput").look_mode, "Reopening must start in Walk mode")
-	main.kitchen_test.get_node("KitchenPlayer/Controls/Panel/VBox/Buttons/Back").pressed.emit()
+	main.kitchen_test.get_node("%BackButton").pressed.emit()
 	await _frames(2)
 	_check(not is_instance_valid(main.kitchen_test), "Back button must close the kitchen")
 	main._on_movement_test_scene_pressed()

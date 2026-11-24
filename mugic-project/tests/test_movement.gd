@@ -44,6 +44,14 @@ func _test_mixing(main, scene) -> void:
 	var mix: MixingMovement = scene.mixing
 	var finished := [0]
 	mix.mixing_finished.connect(func(): finished[0] += 1)
+	_check(scene.get_node("TestUI/HUD") is Control
+		and scene.get_node("TestUI/HUD").owner == scene,
+		"Joy's UI must be directly editable Control nodes")
+	scene.get_node("%MixComplete").text = "Edited mixing completion"
+	scene.get_node("%ResetButton").text = "Edited reset button"
+	scene.get_node("%MixFeedback/Title").text = "Edited mixing title"
+	_check(scene.switch_button.pressed.get_connections().size() == 1,
+		"Scene-wired switch button must have one callback")
 	_check(mix.visible and scene.progress_bar.value == 0, "Joy's scene must open ready to mix")
 	var threshold := mix.stroke_degrees
 	var start := 180.0 - threshold * 0.25
@@ -67,12 +75,14 @@ func _test_mixing(main, scene) -> void:
 		var packet := PackedFloat32Array([0, 0, 1, yaw, 0, 0])
 		main.motion_updated.emit(main.mugic.process_packet(packet))
 	_check(finished[0] == 1 and mix.is_mixed, "Alternating parsed yaw must complete once")
-	_check(scene.progress_bar.ratio == 1.0 and scene.status_label.text.begins_with("Batter mixed!"),
+	_check(scene.progress_bar.ratio == 1.0 and scene.get_node("%MixComplete").is_visible_in_tree(),
 		"Completion must fill the progress bar and update the message")
+	_check(scene.get_node("%MixComplete").text == "Edited mixing completion",
+		"Completion must show the scene-authored label")
 	_check(not scene.device_model.is_cracked, "Mixing must leave the hidden egg alone")
 
 	for cycle in range(3):
-		scene.get_node("TestUI/Panel/VBox/ResetButton").pressed.emit()
+		scene.get_node("%ResetButton").pressed.emit()
 		await _key(KEY_SPACE, true)
 		_check(mix.strokes == 0 and not mix.is_mixed, "Restart must clear progress and ignore key repeat")
 		for stroke in range(mix.required_strokes + 1):
@@ -88,9 +98,12 @@ func _test_mixing(main, scene) -> void:
 	main.motion_updated.emit({"roll": 80.0 - threshold - 1.0})
 	_check(mix.strokes == 1, "Configured roll stroke must count")
 	scene.switch_button.pressed.emit()
-	_check(not mix.visible and not scene.progress_bar.visible, "Switch must show egg controls")
+	_check(not mix.visible and not scene.progress_bar.is_visible_in_tree(), "Switch must show egg controls")
 	scene.switch_button.pressed.emit()
 	_check(mix.visible and mix.strokes == 0, "Reopening mixing must start fresh")
+	_check(scene.get_node("%ResetButton").text == "Edited reset button"
+		and scene.get_node("%MixFeedback/Title").text == "Edited mixing title",
+		"Switching activities must preserve editor-authored text")
 	scene.switch_button.pressed.emit()
 
 
@@ -138,7 +151,7 @@ func _run() -> void:
 	main.motion_updated.emit({"flick": true})
 	main.motion_updated.emit({"flick": true})
 	_check(completions[0] == 0 and egg.flick_count == 1, "One or held flick must not crack egg")
-	_check(scene.status_label.text.begins_with("Flicks: 1/2"), "First flick must show progress")
+	_check(scene.get_node("%EggCount").text == "1/2", "First flick must show progress")
 	main.motion_updated.emit({"flick": false})
 	main.motion_updated.emit({"flick": true})
 	_check(egg.flick_count == 1, "Rapid second flick must hit cooldown")
@@ -148,7 +161,7 @@ func _run() -> void:
 	main.motion_updated.emit({"flick": false})
 	main.motion_updated.emit({"flick": true})
 	_check(completions[0] == 1 and egg.is_cracked, "Two distinct flicks must crack exactly once")
-	_check(scene.status_label.text.begins_with("Egg cracked!"), "Completion must update feedback")
+	_check(scene.get_node("%EggComplete").is_visible_in_tree(), "Completion must update feedback")
 	_check(egg.material_override.albedo_color.is_equal_approx(Color(1.0, 0.7, 0.15)), "Completion must change color")
 	_check(not egg.crack_egg(), "Direct repeated callback must not duplicate completion")
 
@@ -163,7 +176,7 @@ func _run() -> void:
 	_check(egg.flick_count == 0, "Reset must clear partial progress")
 
 	for cycle in range(3):
-		scene.get_node("TestUI/Panel/VBox/ResetButton").pressed.emit()
+		scene.get_node("%ResetButton").pressed.emit()
 		_check(not egg.is_cracked, "Reset button must clear completion")
 		await _key(KEY_SPACE, true)
 		_check(not egg.is_cracked, "Keyboard auto-repeat must not crack egg")
@@ -182,7 +195,7 @@ func _run() -> void:
 	await _key(KEY_SPACE)
 	await _wait_ms(60)
 	_check(egg.flick_count == 0 and not egg.is_cracked, "Partial sequence must expire automatically")
-	_check(scene.status_label.text.begins_with("Flicks: 0/2"), "Expired sequence must clear HUD progress")
+	_check(scene.get_node("%EggCount").text == "0/2", "Expired sequence must clear HUD progress")
 	await _wait_ms(250)
 	await _key(KEY_SPACE)
 	_check(egg.flick_count == 1 and not egg.is_cracked, "Late second flick must start a new sequence")
