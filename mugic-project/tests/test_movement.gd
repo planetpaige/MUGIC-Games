@@ -107,6 +107,53 @@ func _test_mixing(main, scene) -> void:
 	scene.switch_button.pressed.emit()
 
 
+func _test_standalone_mixing() -> void:
+	var scene = load("res://scenes/mini games/Mixing.tscn").instantiate()
+	root.add_child(scene)
+	var completions := [0]
+	scene.mixing_finished.connect(func(): completions[0] += 1)
+	_check(scene is MixingMovement, "Standalone scene must reuse the existing mixing rules")
+	_check(scene.stroke_degrees == 25.0 and scene.required_strokes == 6,
+		"Standalone mixing must keep Joy's tuning")
+	for path in ["Bowl", "Batter", "SpoonPivot/Spoon", "Camera3D", "DirectionalLight3D", "TestUI/HUD"]:
+		_check(scene.has_node(path), "Standalone mixing must include " + path)
+	_check(scene.get_node("TestUI/HUD").owner == scene, "Mixing UI must remain editable in the scene")
+	scene.get_node("%MixComplete").text = "Edited standalone completion"
+	for cycle in range(3):
+		scene.get_node("%ResetButton").pressed.emit()
+		_check(scene.strokes == 0 and not scene.is_mixed
+			and scene.get_node("%MixProgress").value == 0, "Reset must clear standalone progress")
+		await _key(KEY_SPACE, true)
+		_check(scene.strokes == 0, "Standalone mixing must ignore key repeat")
+		for stroke in range(scene.required_strokes):
+			await _key(KEY_SPACE)
+		await _key(KEY_SPACE)
+		_check(scene.is_mixed and completions[0] == cycle + 1,
+			"Standalone keyboard mixing must complete exactly once per run")
+		_check(scene.get_node("%MixProgress").ratio == 1.0
+			and scene.get_node("%MixComplete").is_visible_in_tree()
+			and scene.get_node("%MixComplete").text == "Edited standalone completion",
+			"Standalone completion must preserve scene-authored feedback")
+	await _key(KEY_R)
+	_check(scene.strokes == 0 and not scene.is_mixed, "R must reset standalone mixing")
+	_check(scene.mix_progress_changed.get_connections().size() == 1
+		and scene.get_node("%ResetButton").pressed.get_connections().size() == 1,
+		"Restarts must preserve exactly one progress/reset callback")
+
+	scene.mixing_axis = "roll"
+	scene.reset_movement()
+	_check(scene.get_node("%RollHint").is_visible_in_tree()
+		and not scene.get_node("%YawHint").visible, "Standalone UI must reflect the selected roll axis")
+	var parser := MugicParser.new()
+	root.add_child(parser)
+	for sample in range(scene.required_strokes + 2):
+		var roll := -30.0 if sample % 2 else 0.0
+		scene.apply_motion(parser.process_packet(PackedFloat32Array([0, 0, 1, 0, 0, roll])))
+	_check(scene.is_mixed and completions[0] == 4, "Parsed motion must complete standalone mixing once")
+	parser.free()
+	scene.free()
+
+
 func _run() -> void:
 	var base := MugicMovement.new()
 	base.keyboard_enabled = false
@@ -128,6 +175,7 @@ func _run() -> void:
 	base.hide()
 	_check(not base.handle_action(&"flick"), "Hidden receiver must ignore actions")
 	base.free()
+	await _test_standalone_mixing()
 
 	var main = load("res://scenes/ConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)
