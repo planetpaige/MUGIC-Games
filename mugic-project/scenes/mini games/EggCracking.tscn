@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Mini Games/EggCracking.gd" id="1_scene"]
+
+[ext_resource type="Script" uid="uid://dgxcot2p2wyls" path="res://scripts/Mini Games/EggCrackingMovement.gd" id="2_0snmg"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/EggShellLeft.tres" id="3_left"]
+[ext_resource type="ArrayMesh" path="res://assets/Models/EggShellRight.tres" id="4_right"]
+[ext_resource type="AnimationLibrary" path="res://assets/Animations/EggCracking.tres" id="5_animation"]
+
+[sub_resource type="StandardMaterial3D" id="ShellMaterial"]
+albedo_color = Color(0.96, 0.89, 0.74, 1)
+
+[sub_resource type="CapsuleShape3D" id="EggShape"]
+radius = 0.43
+height = 1.3
+
+[sub_resource type="StandardMaterial3D" id="WhiteMaterial"]
+albedo_color = Color(0.96, 0.96, 0.87, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="WhiteMesh"]
+material = SubResource("WhiteMaterial")
+radius = 0.5
+height = 0.14
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="YolkMaterial"]
+albedo_color = Color(1, 0.64, 0.06, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="YolkMesh"]
+material = SubResource("YolkMaterial")
+radius = 0.2
+height = 0.25
+radial_segments = 10
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="PanMaterial"]
+albedo_color = Color(0.12, 0.14, 0.16, 1)
+
+[sub_resource type="CylinderMesh" id="PanMesh"]
+material = SubResource("PanMaterial")
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.08
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="HandleMesh"]
+material = SubResource("PanMaterial")
+size = Vector3(0.8, 0.1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="CounterMaterial"]
+albedo_color = Color(0.22, 0.42, 0.46, 1)
+
+[sub_resource type="BoxMesh" id="CounterMesh"]
+material = SubResource("CounterMaterial")
+size = Vector3(3.5, 0.2, 2.5)
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.15, 0.17, 0.19, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.4
+
+[node name="EggCracking" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="Object" type="Node3D" parent="." unique_id=1252493089]
+position = Vector3(0, 0.95, 0)
+script = ExtResource("2_0snmg")
+required_flicks = 1
+flick_window_seconds = 3.0
+
+[node name="ShellLeft" type="MeshInstance3D" parent="Object"]
+mesh = ExtResource("3_left")
+material_override = SubResource("ShellMaterial")
+
+[node name="ShellRight" type="MeshInstance3D" parent="Object"]
+mesh = ExtResource("4_right")
+material_override = SubResource("ShellMaterial")
+
+[node name="RigidBody3D" type="RigidBody3D" parent="Object" unique_id=96251194]
+freeze = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Object/RigidBody3D" unique_id=590275619]
+rotation_degrees = Vector3(0, 0, 90)
+shape = SubResource("EggShape")
+
+[node name="Contents" type="Node3D" parent="."]
+visible = false
+position = Vector3(0, 0.85, 0)
+scale = Vector3(0.18, 0.8, 0.18)
+
+[node name="White" type="MeshInstance3D" parent="Contents"]
+mesh = SubResource("WhiteMesh")
+
+[node name="Yolk" type="MeshInstance3D" parent="Contents"]
+position = Vector3(0.06, 0.04, 0.02)
+mesh = SubResource("YolkMesh")
+
+[node name="Pan" type="MeshInstance3D" parent="."]
+mesh = SubResource("PanMesh")
+
+[node name="Handle" type="MeshInstance3D" parent="Pan"]
+position = Vector3(1.2, 0, 0)
+mesh = SubResource("HandleMesh")
+
+[node name="Counter" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.14, 0)
+mesh = SubResource("CounterMesh")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": ExtResource("5_animation")
+}
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1141833090]
+position = Vector3(0, 2.2, 5.2)
+rotation_degrees = Vector3(-20, 0, 0)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=103899604]
+rotation_degrees = Vector3(-55, -30, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="TestUI" type="CanvasLayer" parent="." unique_id=175166618]
+
+[node name="HUD" type="Control" parent="TestUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="TestUI/HUD" unique_id=876859815]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 660.0
+
+[node name="VBox" type="VBoxContainer" parent="TestUI/HUD/Panel" unique_id=1295058575]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EggFeedback" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+layout_mode = 2
+text = "Egg cracking"
+
+[node name="EggActive" type="VBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ProgressRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
+layout_mode = 2
+text = "Jolts"
+
+[node name="EggCount" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0/1"
+
+[node name="Hint" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+text = "Jolt MUGIC or press Space to reach the required count."
+
+[node name="WindowRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+layout_mode = 2
+text = "Complete within"
+
+[node name="EggWindow" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3.0"
+
+[node name="Unit" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/WindowRow"]
+layout_mode = 2
+text = "seconds"
+
+[node name="EggComplete" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Egg cracked! Press R or Reset egg to try again."
+
+[node name="ResetButton" type="Button" parent="TestUI/HUD/Panel/VBox" unique_id=1176583655]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reset egg (R)"
+
+[connection signal="flick_progress_changed" from="Object" to="." method="_on_flick_progress_changed"]
+[connection signal="egg_cracked" from="Object" to="." method="_on_egg_cracked"]
+[connection signal="pressed" from="TestUI/HUD/Panel/VBox/ResetButton" to="." method="reset_movement"]
