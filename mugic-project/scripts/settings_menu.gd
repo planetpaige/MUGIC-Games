@@ -12,5 +12,4 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_back_button_pressed() -> void:
-	settings_closed.emit()
-	queue_free()
+	settings_closed.emit("SettingsMenu")
