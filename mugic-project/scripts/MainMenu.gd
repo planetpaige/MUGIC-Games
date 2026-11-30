@@ -1,4 +1,4 @@
-extends PanelContainer
+extends Control
 
 # emitted when Play or something is pressed
 signal connection_menu_opened

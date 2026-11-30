@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://bu61ckqywbqkp"]
+
+[ext_resource type="Script" uid="uid://cx54nmreuf04u" path="res://scripts/LobbyConnectScreen.gd" id="1_aenkg"]
+
+[node name="LobbyConnectScreen" type="Control" unique_id=997315781]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_aenkg")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1042331734]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer" unique_id=1244636231]
+layout_mode = 2
+theme_override_constants/margin_top = 392
+
+[node name="Back" type="Button" parent="MarginContainer/MarginContainer2" unique_id=1883851502]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 22
+text = "Back"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1979667601]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="MultiplayerLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=357117401]
+layout_mode = 2
+theme_override_font_sizes/font_size = 100
+text = "Multiplayer"
+horizontal_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=1015886860]
+layout_mode = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 200
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/MarginContainer" unique_id=949999134]
+layout_mode = 2
+theme_override_constants/separation = 21
+
+[node name="CreateButton" type="Button" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer" unique_id=1289391817]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Create a Room"
+
+[node name="JoinButton" type="Button" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer" unique_id=2051341679]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Join a Room"
+
+[connection signal="pressed" from="MarginContainer/MarginContainer2/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CreateButton" to="." method="_on_create_button_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]

@@ -9,7 +9,7 @@ size = Vector2(215.75, 154.75)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wjc04"]
 size = Vector2(245, 155)
 
-[node name="ConnectionManager" type="Node2D" unique_id=1604942067]
+[node name="TestConnectionManager" type="Node2D" unique_id=1604942067]
 script = ExtResource("1_mdcsw")
 
 [node name="MugicParser" type="Node" parent="." unique_id=613752989]
@@ -80,14 +80,15 @@ offset_right = 1107.0
 offset_bottom = 480.0
 text = "Movement Test Scene"
 
-[node name="KitchenTest" type="Button" parent="ControllerConnectionUI"]
+[node name="KitchenTest" type="Button" parent="ControllerConnectionUI" unique_id=841794578]
+layout_mode = 0
 offset_left = 693.0
 offset_top = 449.0
 offset_right = 913.0
 offset_bottom = 480.0
+tooltip_text = "Hold MUGIC neutral before opening. Keyboard works without a device."
 focus_mode = 0
 text = "Kitchen Movement Test"
-tooltip_text = "Hold MUGIC neutral before opening. Keyboard works without a device."
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1218079504]
 
