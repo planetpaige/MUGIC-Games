@@ -16,8 +16,10 @@ func _on_back_pressed() -> void:
 
 
 func _on_create_button_pressed() -> void:
+	# open the HostScreen scene
 	pass # Replace with function body.
 
 
 func _on_join_button_pressed() -> void:
+	# open the Enter
 	pass # Replace with function body.
