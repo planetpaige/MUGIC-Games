@@ -3,12 +3,17 @@
 [ext_resource type="PackedScene" uid="uid://cebkvpsqf2w4b" path="res://scenes/MainMenu.tscn" id="1_elqb8"]
 [ext_resource type="Script" uid="uid://unu5447cqw5d" path="res://scripts/main.gd" id="1_rvslj"]
 [ext_resource type="PackedScene" uid="uid://ckxq4tsx2eqxq" path="res://scenes/SettingsMenu.tscn" id="2_0bbpv"]
+[ext_resource type="Script" uid="uid://bysoyo1iwsfe5" path="res://scripts/NetworkManager.gd" id="4_rarhs"]
 
 [node name="Main" type="Node3D" unique_id=2146684714]
 script = ExtResource("1_rvslj")
 settings_menu = ExtResource("2_0bbpv")
 
 [node name="MainMenu" parent="." unique_id=1233624839 instance=ExtResource("1_elqb8")]
+
+[node name="NetworkManager" type="Node" parent="." unique_id=1248900518]
+script = ExtResource("4_rarhs")
+metadata/_custom_type_script = "uid://bysoyo1iwsfe5"
 
 [connection signal="app_quit" from="MainMenu" to="." method="quit_app"]
 [connection signal="connection_menu_opened" from="MainMenu" to="." method="open_connection_menu"]

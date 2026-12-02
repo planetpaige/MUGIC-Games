@@ -8,6 +8,7 @@ var screen_stack = ["MainMenu"]
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	print(NetworkManager.get_local_ip())
 	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
