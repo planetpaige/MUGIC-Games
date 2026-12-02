@@ -55,8 +55,18 @@ static func get_local_ip() -> String:
 	elif OS.has_feature("x11"):
 		if OS.has_environment("HOSTNAME"):
 			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),1)
-			
-	print("Local IP is: ", ip_address)
+	
+	# other method: Take the first standard-format LAN IPv4 address in local addresses
+	for address in IP.get_local_addresses():
+		if address.begins_with("192.168.") or address.begins_with("10."):
+			print("method2: ", address)
+		elif address.begins_with("172."):
+			var second = int(address.split(".")[1])
+			if 16 <= second and second <= 31:
+				print("method2: ", address)
+	
+	print("Method1: ", ip_address)
+	print("all addresses: ", IP.get_local_addresses())
 	return ip_address
 
 func _start_broadcast_timer():
