@@ -21,7 +21,7 @@ var broadcast_address : String = "192.168.1.255"
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	# check for packets and process them
 	if listener and listener.get_available_packet_count() > 0:
 		var room = {}
@@ -45,16 +45,16 @@ static func get_local_ip() -> String:
 	# OS.get_environment supposedly won't work for Mac but we shall see....
 	if OS.has_feature("windows"):
 		if OS.has_environment("COMPUTERNAME"):	
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("COMPUTERNAME")),1)
+			ip_address =  IP.resolve_hostname(str(OS.get_environment("COMPUTERNAME")),IP.TYPE_IPV4)
 	elif OS.has_feature("linux"):
 		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),1)
+			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
 	elif OS.has_feature("macos"):
 		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),1)
+			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
 	elif OS.has_feature("x11"):
 		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),1)
+			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
 	
 	# other method: Take the first standard-format LAN IPv4 address in local addresses
 	for address in IP.get_local_addresses():
