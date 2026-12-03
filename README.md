@@ -16,11 +16,21 @@ How might we use MUGIC’s motion-based interaction to help older adults and you
 - Give each player a distinct kitchen role so they can practice communicating and coordinating across generations.
 - Explore spoken instructions and audio feedback to reduce reliance on visual cues.
 
-## Tools and Assets
+## Technology Choices and Assets
 
-- **Godot** for game development
-- **Git** for version control
-- **Unity Asset Store** for 3D models
+- **Godot** is our game engine. It’s free and open source, and its scene editor gives the team an approachable way to get started and quickly iterate on the kitchen and cooking interactions.
+- **GDScript** is our primary programming language. Its integration with Godot’s scenes, nodes, and signals lets us wire up and test gameplay, UI, and controller input in the same editor.
+- **GDBLE** is the open-source plugin we use to discover and connect to MUGIC controllers over Bluetooth Low Energy. It lets us subscribe to sensor notifications and receive motion data directly in Godot.
+- **Open Sound Control (OSC)** is the format used by the controller’s motion messages. The project decodes those messages in GDScript and passes the values to `MugicParser`, which turns them into motion data the game can use.
+- **Git** tracks changes and lets team members work on different parts of the project in parallel.
+- **Unity Asset Store** provides 3D models so we can prototype the kitchen without modeling every asset from scratch. [Low Poly Kitchen Furniture](https://assetstore.unity.com/packages/3d/props/interior/low-poly-kitchen-furniture-405774)
+
+### Plugin Links
+
+| Plugin | Purpose | Source |
+| --- | --- | --- |
+| GodOSC | Godot plugin for parsing OSC packets. The current project uses its own GDScript parser. | [GodOSC on GitHub](https://github.com/dfcompose/godOSC) |
+| GDBLE | Handles Bluetooth Low Energy connections and subscribes to sensor notifications. | [GDBLE on GitHub](https://github.com/Fantety/GDBLE) |
 
 ## Project Partner
 
@@ -28,8 +38,8 @@ How might we use MUGIC’s motion-based interaction to help older adults and you
 
 ## Capstone Team Members
 
-- **Paige Townsend**, 
+- **Paige Townsend**,
 - **Tracy Vo**,
-- **Nisha Patel**, 
-- **Kris Chen**, 
-- **Joy Yang**, 
+- **Nisha Patel**,
+- **Kris Chen**,
+- **Joy Yang**,
