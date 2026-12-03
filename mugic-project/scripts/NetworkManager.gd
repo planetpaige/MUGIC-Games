@@ -12,8 +12,7 @@ const LISTENPORT : int = 4333
 const BROADCASTPORT : int = 4334
 const JOINPORT : int = 4335
 var found_rooms : Array
-# TODO: set this to host's broadcast address
-var broadcast_address : String = "192.168.1.255"
+var broadcast_address : String
 
 # Called when the node enters the scene tree for the first time.
 #func _ready() -> void:
@@ -39,6 +38,7 @@ func _process(_delta: float) -> void:
 		found_rooms.push_back(room)
 
 static func get_local_ip() -> String:
+	# Gets local IP of computer. Returns empty string if fail
 	var ip_address :String
 
 	# TODO: test this on mac and maybe linux
@@ -69,6 +69,7 @@ static func get_local_ip() -> String:
 	print("all addresses: ", IP.get_local_addresses())
 	return ip_address
 
+## Starts broadcast_timer, which will call start_broadcast() upon timeout. Called by set_up_broadcast()
 func _start_broadcast_timer():
 	# Make broadcast timer
 	broadcast_timer = Timer.new()
@@ -80,38 +81,49 @@ func _start_broadcast_timer():
 	broadcast_timer.timeout.connect(start_broadcast)
 	broadcast_timer.start()
 
-# Called by create_room when player wants to host
-func set_up_broadcast(code : String):
+## Called by create_room when player wants to host. Finds and sets broadcast_address
+## binds broadcaster to BROADCASTPORT, and starts the broadcast timer. Returns OK if successful, FAILED if
+## no valid local LAN IPv4 address was found or if failed to bind to port.
+func set_up_broadcast(code : String) -> Error:
 	# Set info to be broadcast
 	room_info["code"] = code
 	# Set up broadcasting port and destination
 	broadcaster = PacketPeerUDP.new()
 	broadcaster.set_broadcast_enabled(true)
+	var ip_nums : Array = get_local_ip().split(".")
+	if ip_nums.size() == 4:
+		broadcast_address = ip_nums[0] + "." + ip_nums[1] + "." + ip_nums[2] + "." + "255"
+	else:
+		print("Error: No valid local IP found. This may be from being connected to a public network.")
+		return FAILED
 	broadcaster.set_dest_address(broadcast_address, BROADCASTPORT)
 	var result = broadcaster.bind(BROADCASTPORT)
 	if result == OK:
 		print("Broadcaster successfully binded to broadcast port " + str(BROADCASTPORT))
+		print("Broadcast timer starts now")
 		_start_broadcast_timer()
+		return OK
 	else:
 		print("Broadcaster failed to bind to broadcast port " + str(BROADCASTPORT)
 		+ ". Other applications may currently using this port.")
+		return FAILED
 
-# Called automatically when broadcast timer times out
+## Called automatically when broadcast timer times out. Starts broadcasting room_info
 func start_broadcast():
+	print("Broadcasting on address " + broadcast_address)
 	# Update room info then format and send it
 	var data = JSON.stringify(room_info)
 	var packet = data.to_ascii_buffer()
 	broadcaster.put_packet(packet)
 
-# called when user wants to join a room
+## Called when user wants to join a room. Creates a listener and binds to the LISTENPORT
 func set_up_listening():
 	listener = PacketPeerUDP.new()
 	var result = listener.bind(LISTENPORT)
 	if result == OK:
-		print("Listener successfully binded to listen port " + str(BROADCASTPORT))
-		_start_broadcast_timer()
+		print("Listener successfully binded to listen port " + str(LISTENPORT))
 	else:
-		print("Listener failed to bind to listen port " + str(BROADCASTPORT)
+		print("Listener failed to bind to listen port " + str(LISTENPORT)
 		+ ". Other applications may currently using this port.")
 
 # Call this to stop listening
@@ -129,15 +141,22 @@ func clean():
 	if listener != null:
 		clean_up_listen()
 
+## Generates and returns a random code with the format XXX-XXX, where each X is
+## a random uppercase letter
+static func generate_code() -> String:
+	var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	var code = letters[randi_range(0,25)] + letters[randi_range(0,25)] + letters[randi_range(0,25)] + "-" + letters[randi_range(0,25)] + letters[randi_range(0,25)] + letters[randi_range(0,25)]
+	return code
+
 # TODO: call this when host wants to host
 func create_room():
-	var code = "IXK-SLD"
+	var code = generate_code()
 	set_up_broadcast(code)
 	# TODO: enet peer stuff here
 	pass
 
 # TODO: call this in client's join screen button
-func join_room(ip : String):
+func join_room(code : String):
 	# TODO: enet peer stuff here
 	pass
 
