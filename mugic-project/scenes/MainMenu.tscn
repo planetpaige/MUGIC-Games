@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dcmr0u6qsxu05" path="res://scripts/MainMenu.gd" id="1_yqorp"]
 
-[node name="MainMenu" type="PanelContainer" unique_id=1233624839]
+[node name="MainMenu" type="Control" unique_id=81652676]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,7 +12,9 @@ grow_vertical = 2
 script = ExtResource("1_yqorp")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1234233429]
-layout_mode = 2
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
 theme_override_constants/margin_left = 200
 theme_override_constants/margin_top = 100
 theme_override_constants/margin_right = 200

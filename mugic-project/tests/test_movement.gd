@@ -154,6 +154,100 @@ func _test_standalone_mixing() -> void:
 	scene.free()
 
 
+func _test_standalone_egg_cracking() -> void:
+	var scene = load("res://scenes/mini games/EggCracking.tscn").instantiate()
+	root.add_child(scene)
+	var egg: EggCrackingMovement = scene.egg
+	var completions := [0]
+	scene.egg_cracked.connect(func(_data): completions[0] += 1)
+	_check(egg.required_flicks == 1 and egg.flick_window_seconds == 3.0,
+		"Standalone jolt test must copy Joy's one-flick configuration")
+	for path in ["Object", "Object/ShellLeft", "Object/ShellRight", "Contents/White", "Contents/Yolk",
+			"Pan", "AnimationPlayer", "Object/RigidBody3D/CollisionShape3D", "Camera3D", "DirectionalLight3D", "TestUI/HUD"]:
+		_check(scene.has_node(path), "Standalone jolt test must include " + path)
+	_check(scene.get_node("TestUI/HUD").owner == scene, "Jolt feedback must remain editor-owned")
+	var camera_rotation: Vector3 = scene.get_node("Camera3D").rotation
+	scene.apply_motion({"pitch": 10.0, "yaw": 20.0, "roll": -30.0, "flick": false})
+	_check(egg.rotation_degrees.is_equal_approx(Vector3(10, 20, -30)),
+		"Parsed orientation must rotate the jolt placeholder")
+	_check(scene.get_node("Camera3D").rotation == camera_rotation,
+		"Device orientation must preserve the standalone camera view")
+	scene.get_node("%EggComplete").text = "Edited jolt completion"
+	for cycle in range(3):
+		scene.get_node("%ResetButton").pressed.emit()
+		_check(not egg.is_cracked and scene.get_node("%EggCount").text == "0/1",
+			"Reset button must restore the jolt count")
+		await _key(KEY_SPACE, true)
+		_check(not egg.is_cracked, "Standalone jolt must ignore key repeat")
+		await _key(KEY_SPACE)
+		await _key(KEY_SPACE)
+		_check(egg.is_cracked and completions[0] == cycle + 1,
+			"Standalone jolt must emit one completion per run")
+		_check(scene.get_node("%EggComplete").is_visible_in_tree()
+			and scene.get_node("%EggComplete").text == "Edited jolt completion",
+			"Standalone completion must preserve scene-authored text")
+		_check(scene.animation.is_playing() and scene.animation.current_animation == "crack"
+			and not egg.follow_orientation, "A completed jolt must start the crack animation and lock its pose")
+	await _key(KEY_R)
+	_check(not egg.is_cracked and egg.follow_orientation
+		and not scene.animation.is_playing() and not scene.get_node("Contents").visible
+		and egg.get_node("ShellLeft").position == Vector3.ZERO
+		and egg.get_node("ShellRight").position == Vector3.ZERO,
+		"R must restore the closed egg and stop the previous animation")
+	scene.apply_motion({"flick": true})
+	_check(not egg.is_cracked, "Reset must reject a held or stale jolt")
+
+	egg.required_flicks = 2
+	egg.flick_window_seconds = 0.04
+	scene.reset_movement()
+	await _key(KEY_SPACE)
+	_check(egg.flick_count == 1 and not egg.is_cracked
+		and scene.get_node("%EggCount").text == "1/2", "Configured two-jolt test must show partial progress")
+	await _wait_ms(60)
+	_check(egg.flick_count == 0 and scene.get_node("%EggCount").text == "0/2",
+		"Standalone partial jolt sequence must expire and update the UI")
+	_check(not scene.animation.is_playing() and not scene.get_node("Contents").visible,
+		"An incomplete jolt sequence must leave the egg intact")
+	egg.required_flicks = 1
+	egg.flick_window_seconds = 3.0
+	scene.reset_movement()
+	var parser := MugicParser.new()
+	root.add_child(parser)
+	var neutral := PackedFloat32Array([0, 0, 1, 0, 0, 0])
+	parser.process_packet(neutral)
+	parser.calibrate()
+	scene.apply_motion(parser.process_packet(neutral))
+	scene.apply_motion(parser.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
+	_check(egg.is_cracked and completions[0] == 4, "Existing parser output must complete the standalone jolt")
+	scene.animation.advance(0.5)
+	_check(egg.get_node("ShellLeft").position.x < -0.2 and egg.get_node("ShellRight").position.x > 0.2,
+		"Crack animation must separate the two shell halves")
+	_check(scene.get_node("Contents").visible and scene.get_node("Contents").position.y < 0.85,
+		"Crack animation must release and drop the egg contents")
+	var animated_rotation: Vector3 = egg.rotation
+	scene.apply_motion({"pitch": 80, "yaw": 60, "roll": 40})
+	_check(egg.rotation == animated_rotation, "Late sensor orientation must not disturb the crack animation")
+	scene.reset_movement()
+	scene.animation.advance(2.0)
+	_check(not scene.get_node("Contents").visible and not scene.animation.is_playing()
+		and egg.get_node("ShellLeft").rotation.is_zero_approx()
+		and egg.get_node("ShellRight").position.is_zero_approx(),
+		"Restart midway must cancel every old animation track")
+	await _key(KEY_SPACE)
+	scene.animation.advance(2.0)
+	_check(is_equal_approx(scene.get_node("Contents").position.y, 0.075)
+		and scene.get_node("Contents").scale.is_equal_approx(Vector3(1.15, 0.4, 1)),
+		"Completed animation must settle the white and yolk in the pan")
+	_check(completions[0] == 5, "Animation playback and resets must preserve one completion per egg")
+	_check(egg.egg_cracked.get_connections().size() == 1
+		and egg.flick_progress_changed.get_connections().size() == 1
+		and scene.get_node("%ResetButton").pressed.get_connections().size() == 1,
+		"Standalone restarts must preserve one callback per scene connection")
+	await create_timer(0.2).timeout
+	parser.free()
+	scene.free()
+
+
 func _run() -> void:
 	var base := MugicMovement.new()
 	base.keyboard_enabled = false
@@ -176,6 +270,7 @@ func _run() -> void:
 	_check(not base.handle_action(&"flick"), "Hidden receiver must ignore actions")
 	base.free()
 	await _test_standalone_mixing()
+	await _test_standalone_egg_cracking()
 
 	var main = load("res://scenes/ConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)

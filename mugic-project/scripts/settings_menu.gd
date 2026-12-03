@@ -1,6 +1,6 @@
 extends PanelContainer
 
-signal settings_closed
+signal screen_closed
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -12,5 +12,4 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_back_button_pressed() -> void:
-	settings_closed.emit()
-	queue_free()
+	screen_closed.emit("SettingsMenu")

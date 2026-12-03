@@ -1,3 +1,206 @@
 [gd_scene format=3 uid="uid://bdyvo8tfv0xdp"]
 
-[node name="Timing" type="Node" unique_id=1750560140]
+[ext_resource type="Script" path="res://scripts/Mini Games/Timing.gd" id="1_timing"]
+[ext_resource type="Script" path="res://scripts/Mini Games/FlippingMovement.gd" id="2_flip"]
+[ext_resource type="Script" path="res://scripts/Mini Games/EggCrackingMovement.gd" id="3_egg"]
+
+[sub_resource type="StandardMaterial3D" id="PanMaterial"]
+albedo_color = Color(0.12, 0.14, 0.16, 1)
+
+[sub_resource type="CylinderMesh" id="PanMesh"]
+material = SubResource("PanMaterial")
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.08
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="HandleMesh"]
+material = SubResource("PanMaterial")
+size = Vector3(1, 0.1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="PancakeMaterial"]
+albedo_color = Color(0.94, 0.66, 0.28, 1)
+
+[sub_resource type="CylinderMesh" id="PancakeMesh"]
+material = SubResource("PancakeMaterial")
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.1
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="BrownMaterial"]
+albedo_color = Color(0.52, 0.26, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="BrownSpotMesh"]
+material = SubResource("BrownMaterial")
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.01
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="CounterMaterial"]
+albedo_color = Color(0.22, 0.42, 0.46, 1)
+
+[sub_resource type="BoxMesh" id="CounterMesh"]
+material = SubResource("CounterMaterial")
+size = Vector3(3.5, 0.2, 2.5)
+
+[sub_resource type="BoxMesh" id="EggMesh"]
+
+[sub_resource type="BoxShape3D" id="EggShape"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.15, 0.17, 0.19, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.4
+
+[node name="Timing" type="Node3D" unique_id=1750560140]
+script = ExtResource("1_timing")
+
+[node name="FlipInput" type="Node3D" parent="."]
+script = ExtResource("2_flip")
+
+[node name="Pan" type="MeshInstance3D" parent="."]
+mesh = SubResource("PanMesh")
+
+[node name="Handle" type="MeshInstance3D" parent="Pan"]
+position = Vector3(1.25, 0, 0)
+mesh = SubResource("HandleMesh")
+
+[node name="Pancake" type="Node3D" parent="."]
+position = Vector3(0, 0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pancake"]
+mesh = SubResource("PancakeMesh")
+
+[node name="BrownSpot" type="MeshInstance3D" parent="Pancake"]
+position = Vector3(0.07, 0.055, 0.05)
+mesh = SubResource("BrownSpotMesh")
+
+[node name="Counter" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.14, 0)
+mesh = SubResource("CounterMesh")
+
+[node name="EggCracking" type="MeshInstance3D" parent="."]
+visible = false
+process_mode = 4
+mesh = SubResource("EggMesh")
+script = ExtResource("3_egg")
+required_flicks = 1
+flick_window_seconds = 3.0
+movement_enabled = false
+keyboard_enabled = false
+
+[node name="RigidBody3D" type="RigidBody3D" parent="EggCracking"]
+freeze = true
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EggCracking/RigidBody3D"]
+shape = SubResource("EggShape")
+disabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.8, 4.5)
+rotation_degrees = Vector3(-20, 0, 0)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, -30, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="TestUI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="TestUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="TestUI/HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 660.0
+
+[node name="VBox" type="VBoxContainer" parent="TestUI/HUD/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="TestUI/HUD/Panel/VBox"]
+layout_mode = 2
+text = "Pancake flip timing"
+
+[node name="Hint" type="Label" parent="TestUI/HUD/Panel/VBox"]
+layout_mode = 2
+text = "Lift MUGIC upward or press Space when the indicator reaches green."
+
+[node name="TimingBar" type="Control" parent="TestUI/HUD/Panel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="TestUI/HUD/Panel/VBox/TimingBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.26, 1)
+
+[node name="TargetZone" type="ColorRect" parent="TestUI/HUD/Panel/VBox/TimingBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.4
+anchor_right = 0.6
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.22, 0.7, 0.35, 1)
+
+[node name="Cursor" type="ColorRect" parent="TestUI/HUD/Panel/VBox/TimingBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_right = 2.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Ready" type="Label" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ready — one flip per attempt."
+
+[node name="Success" type="Label" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Good flip! Press R to try again."
+
+[node name="Miss" type="Label" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Missed the timing window. Press R to retry."
+
+[node name="InvertPitch" type="CheckBox" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Invert upward pitch"
+
+[node name="ResetButton" type="Button" parent="TestUI/HUD/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Restart (R)"
+
+[connection signal="action_triggered" from="FlipInput" to="." method="_on_flip"]
+[connection signal="toggled" from="TestUI/HUD/Panel/VBox/InvertPitch" to="." method="_on_invert_pitch_toggled"]
+[connection signal="pressed" from="TestUI/HUD/Panel/VBox/ResetButton" to="." method="restart"]

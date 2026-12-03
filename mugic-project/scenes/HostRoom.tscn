@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://vx4wh7vb0ucd"]
+
+[node name="HostScreen" type="MarginContainer" unique_id=290316917]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+
+[node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1080232683]
+layout_mode = 2
+theme_override_constants/margin_top = 392
+
+[node name="Back" type="Button" parent="MarginContainer2" unique_id=1386344656]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 22
+text = "Back"
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=412447926]
+layout_mode = 2
+theme_override_constants/margin_left = 75
+theme_override_constants/margin_right = 75
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2073459579]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="JoinCodeLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=175404119]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Join Code:"
+horizontal_alignment = 1
+
+[node name="JoinCode" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1683821105]
+layout_mode = 2
+theme_override_font_sizes/font_size = 75
+text = "???-???"
+horizontal_alignment = 1
+
+[node name="Hbox" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1673322488]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/Hbox" unique_id=1501877648]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayerOneLabel" type="Label" parent="MarginContainer/VBoxContainer/Hbox/PanelContainer" unique_id=2070027774]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Player 1:   
+Host Connected
+Controller Status: Connected"
+
+[node name="Panel2" type="PanelContainer" parent="MarginContainer/VBoxContainer/Hbox" unique_id=114320965]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayerOneLabel" type="Label" parent="MarginContainer/VBoxContainer/Hbox/Panel2" unique_id=367364286]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Player 2:   
+Waiting...
+Controller status: Not Found"
