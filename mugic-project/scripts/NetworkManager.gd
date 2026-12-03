@@ -5,18 +5,24 @@ extends Node
 var room_info : Dictionary
 var broadcaster : PacketPeerUDP
 var listener : PacketPeerUDP
+var enet_peer = ENetMultiplayerPeer.new()
 
 var broadcast_timer : Timer
 @export var broadcast_interval = 1.0
 const LISTENPORT : int = 4333
 const BROADCASTPORT : int = 4334
-const JOINPORT : int = 4335
-var found_rooms : Array
+const MULTIPLAYERPORT : int = 4335
+var found_rooms : Array # ex room. {"ip": "192.169.1.10", "code": "YDX-EHA", "players": 1}
 var broadcast_address : String
+var num_players : int = 0 # to block people joining the same room
+
+var role : String 
 
 # Called when the node enters the scene tree for the first time.
 #func _ready() -> void:
 	#pass # Replace with function body.
+
+# TODO: rpc, multiplayer synchronizer, multiplayer spawner
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -24,18 +30,19 @@ func _process(_delta: float) -> void:
 	# check for packets and process them
 	if listener and listener.get_available_packet_count() > 0:
 		var room = {}
-		# TODO: put the parsing into a try/catch block
 		room["ip"] = listener.get_packet_ip()
 		var data = listener.get_packet().get_string_from_ascii()
 		var info = JSON.parse_string(data)
-		if info != null: 
+		# check if packet exists is actually for the game
+		if info != null and info.has("code") and info.has("players"): 
 			room["code"] = info["code"]
-		# Check if room was already found
-		for r in found_rooms:
-			if r["code"] == room["code"]:
-				return
-		# If not found, add room to found_rooms
-		found_rooms.push_back(room)
+			room["players"]
+			# Check if room was already found and update player count
+			for r in found_rooms:
+				if r["code"] == room["code"]:
+					r["players"] = room["players"]
+				# If not found, add room to found_rooms
+				else: found_rooms.push_back(room)
 
 static func get_local_ip() -> String:
 	# Gets local IP of computer. Returns empty string if fail
@@ -69,7 +76,7 @@ static func get_local_ip() -> String:
 	print("all addresses: ", IP.get_local_addresses())
 	return ip_address
 
-## Starts broadcast_timer, which will call start_broadcast() upon timeout. Called by set_up_broadcast()
+## Creates and starts timer, which will call start_broadcast() upon timeout. Called by set_up_broadcast()
 func _start_broadcast_timer():
 	# Make broadcast timer
 	broadcast_timer = Timer.new()
@@ -134,6 +141,7 @@ func clean_up_listen():
 func clean_up_broadcast():
 	broadcaster.close()
 	broadcast_timer.stop()
+	broadcast_timer.queue_free()
 	
 func clean():
 	if broadcaster != null: 
@@ -153,12 +161,47 @@ func create_room():
 	var code = generate_code()
 	set_up_broadcast(code)
 	# TODO: enet peer stuff here
-	pass
+	enet_peer.create_server(MULTIPLAYERPORT)
+	multiplayer.multiplayer_peer = enet_peer
+	role = "host"
+	num_players = 1
+	
+	# Once a peer connects, spawn them in and adjust player count
+	#multiplayer.peer_connected.connect(add_player)
+	multiplayer.peer_connected.connect(_increase_player_count)
+	
+	# Once a peer disconnects, adjust player count
+	multiplayer.peer_disconnected.connect(_decrease_player_count)
+	
+	# Spawn in the current player
+	#add_player(multiplayer.get_unique_id())
 
 # TODO: call this in client's join screen button
-func join_room(code : String):
-	# TODO: enet peer stuff here
-	pass
+func join_room(code : String) -> Error:
+	var server_ip = ""
+	var uppercase_code = code.to_upper()
+	# check code against all found room codes and get matching IP
+	for room in found_rooms:
+		if uppercase_code == room["code"]:
+			server_ip = room["ip"]
+			# check that player count is still 1
+			if room["players"] > 1:
+				print("Room already has ", room["players"], "players. Cannot connect.")
+				return FAILED
+			enet_peer.create_client(server_ip, MULTIPLAYERPORT)
+			multiplayer.multiplayer_peer = enet_peer
+			return OK
+	print("No matching room found. Re-enter code or check that you're connected to the same network.")
+	return FAILED
+
+## Increments player count for room. For when a player connects to the host.
+## Handler for multiplayer.peer_connected signal
+func _increase_player_count():
+	num_players += 1
+## Decrements player count for room. For when a player disconnects.
+## Handler for multiplayer.peer_disconnected signal
+func _decrease_player_count():
+	num_players -= 1
 
 func _exit_tree() -> void:
 	clean()
