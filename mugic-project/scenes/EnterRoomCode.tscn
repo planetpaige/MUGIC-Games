@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://b5xqwj4rua0gk"]
+
+[node name="MarginContainer" type="MarginContainer" unique_id=1615347786]
+offset_right = 1151.0
+offset_bottom = 647.0
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=517494597]
+propagate_maximum_size = false
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer" unique_id=229621538]
+layout_mode = 2
+theme_override_constants/separation = -4
+
+[node name="Label" type="Label" parent="VBoxContainer/VBoxContainer2" unique_id=1232810201]
+layout_mode = 2
+theme_override_font_sizes/font_size = 75
+text = "Join a Room"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer/VBoxContainer2" unique_id=512506008]
+layout_mode = 2
+theme_override_font_sizes/font_size = 55
+text = "Enter Room Code"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer" unique_id=999482032]
+layout_mode = 2
+theme_override_constants/separation = 27
+
+[node name="LineEdit" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=578585262]
+layout_mode = 2
+theme_override_constants/caret_width = 1
+theme_override_font_sizes/font_size = 70
+placeholder_text = "_ _ _ - _ _ _"
+alignment = 1
+emoji_menu_enabled = false
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/VBoxContainer" unique_id=637785166]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Button" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=256029843]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Go Back"
+
+[node name="Button2" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1533180737]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Enter"
