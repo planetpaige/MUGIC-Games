@@ -165,9 +165,9 @@ func create_room() -> String:
 	set_up_broadcast(code)
 	# TODO: enet peer stuff here
 	enet_peer.create_server(MULTIPLAYERPORT)
+	multiplayer.multiplayer_peer = enet_peer
 	multiplayer.peer_connected.connect(_on_connect)
 	multiplayer.peer_disconnected.connect(_on_disconnect)
-	multiplayer.multiplayer_peer = enet_peer
 	role = HOST
 	num_players = 1
 	
