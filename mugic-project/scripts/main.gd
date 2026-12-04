@@ -60,7 +60,7 @@ func open_lobby_connect():
 	screen_stack.push_back("LobbyConnectScreen")
 	# connect signals
 	lobby_connect.screen_closed.connect(close_screen)
-	lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
+	#lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
 	lobby_connect.join_room_screen_opened.connect(open_join_room)
 	lobby_connect.new_room_requested.connect(create_new_room)
 
@@ -102,12 +102,14 @@ func open_join_room():
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result == OK:
-		#open_waiting_room()
-		#$NetworkManager.clean_up_listen()
-		#$WaitingRoom.update_join_code.rpc(code)
+		$NetworkManager.clean_up_listen()
 		print("Successful connection")
+		$JoinRoomScreen.hide()
 		# debug
-		#$WaitingRoom.test_connection.rpc(code)
+		$WaitingRoom.test_connection.rpc(code)
+		print("two")
+		$WaitingRoom.enable_proceed.rpc()
+		$WaitingRoom.update_player_2_info.rpc()
 		#$WaitingRoom.test_connection.rpc(code)
 		#$WaitingRoom.test_connection.rpc(code)
 
@@ -115,7 +117,8 @@ func connect_to_room(code):
 func _upon_player_connect():
 	print("Successful Connection")
 	$NetworkManager.clean_up_broadcast()
-	$NetworkManager.enable_proceed()
+	print("one")
+	$WaitingRoom.enable_proceed.rpc()
 	$WaitingRoom.update_player_2_info.rpc()
 
 func open_role_select():

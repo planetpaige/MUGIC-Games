@@ -23,13 +23,15 @@ func _on_proceed_pressed() -> void:
 func set_join_code(code: String):
 	$MarginContainer/VBoxContainer/JoinCode.text = code
 
-@rpc("any_peer", "call_remote")
+@rpc("any_peer", "call_local")
 func update_join_code(code: String):
 	$MarginContainer/VBoxContainer/JoinCode.text = code
 
+@rpc("any_peer", "call_local")
 func disable_proceed():
 	$MarginContainer2/Proceed.disabled = true
 
+@rpc("any_peer", "call_local")
 func enable_proceed():
 	$MarginContainer2/Proceed.disabled = false
 
