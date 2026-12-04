@@ -34,7 +34,8 @@ func _process(_delta: float) -> void:
 	# check for packets and process them
 	if listener and listener.get_available_packet_count() > 0:
 		var room = {}
-		room["ip"] = listener.get_packet_ip()
+		var ip = listener.get_packet_ip()
+		room["ip"] = ip
 		var data = listener.get_packet().get_string_from_ascii()
 		var info = JSON.parse_string(data)
 		
@@ -49,9 +50,11 @@ func _process(_delta: float) -> void:
 			for existing_room in found_rooms:
 				if existing_room["code"] == room["code"]:
 					existing_room["players"] = room["players"]
+					existing_room["ip"] = room["ip"]
 				# If not found, add room to found_rooms
 				else: found_rooms.push_back(room)
 			if found_rooms.size() == 0: found_rooms.push_back(room)
+			print(found_rooms)
 
 ## Returns local IP of computer as a String. Returns empty string if fail
 static func get_local_ip() -> String:
@@ -189,7 +192,8 @@ func join_room(code : String) -> Error:
 				print("Error: ", result)
 				return FAILED
 			else:
-				print("Successful creation of client")
+				print("Successful creation of client on ip ", room["ip"])
+				print(found_rooms)
 				return OK
 	print("No matching room found. Re-enter code or check that you're connected to the same network.")
 	return FAILED
