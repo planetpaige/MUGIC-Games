@@ -16,7 +16,10 @@ var found_rooms : Array # ex room. {"ip": "192.169.1.10", "code": "YDX-EHA", "pl
 var broadcast_address : String
 var num_players : int = 0 # to block people joining the same room
 
-var role : String 
+# Player info
+enum {HOST, GUEST}
+var role ## either HOST or GUEST
+var player_id
 
 # Called when the node enters the scene tree for the first time.
 #func _ready() -> void:
@@ -44,36 +47,19 @@ func _process(_delta: float) -> void:
 				# If not found, add room to found_rooms
 				else: found_rooms.push_back(room)
 
+## Returns local IP of computer as a String. Returns empty string if fail
 static func get_local_ip() -> String:
-	# Gets local IP of computer. Returns empty string if fail
-	var ip_address :String
-
-	# TODO: test this on mac and maybe linux
-	# OS.get_environment supposedly won't work for Mac but we shall see....
-	if OS.has_feature("windows"):
-		if OS.has_environment("COMPUTERNAME"):	
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("COMPUTERNAME")),IP.TYPE_IPV4)
-	elif OS.has_feature("linux"):
-		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
-	elif OS.has_feature("macos"):
-		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
-	elif OS.has_feature("x11"):
-		if OS.has_environment("HOSTNAME"):
-			ip_address =  IP.resolve_hostname(str(OS.get_environment("HOSTNAME")),IP.TYPE_IPV4)
-	
-	# other method: Take the first standard-format LAN IPv4 address in local addresses
+	var ip_address : String
+	# Take the first standard-format LAN IPv4 address in local addresses
 	for address in IP.get_local_addresses():
 		if address.begins_with("192.168.") or address.begins_with("10."):
-			print("method2: ", address)
+			ip_address = address
 		elif address.begins_with("172."):
 			var second = int(address.split(".")[1])
 			if 16 <= second and second <= 31:
-				print("method2: ", address)
+				ip_address = address
 	
-	print("Method1: ", ip_address)
-	print("all addresses: ", IP.get_local_addresses())
+	print("IP address: ", ip_address)
 	return ip_address
 
 ## Creates and starts timer, which will call start_broadcast() upon timeout. Called by set_up_broadcast()
@@ -157,26 +143,24 @@ static func generate_code() -> String:
 	return code
 
 # TODO: call this when host wants to host
-func create_room():
+## Generates code, sets up broadcast and multiplayer signals, returns room code
+func create_room() -> String:
 	var code = generate_code()
 	set_up_broadcast(code)
 	# TODO: enet peer stuff here
 	enet_peer.create_server(MULTIPLAYERPORT)
 	multiplayer.multiplayer_peer = enet_peer
-	role = "host"
+	role = HOST
 	num_players = 1
 	
-	# Once a peer connects, spawn them in and adjust player count
-	#multiplayer.peer_connected.connect(add_player)
-	multiplayer.peer_connected.connect(_increase_player_count)
+	multiplayer.peer_connected.connect(_on_connect)
+	multiplayer.peer_disconnected.connect(_on_disconnect)
 	
-	# Once a peer disconnects, adjust player count
-	multiplayer.peer_disconnected.connect(_decrease_player_count)
-	
-	# Spawn in the current player
-	#add_player(multiplayer.get_unique_id())
+	# Spawn in the current player or get their information
+	player_id = multiplayer.get_unique_id()
+	return code
 
-# TODO: call this in client's join screen button
+# TODO: call this after pressing client's join screen button
 func join_room(code : String) -> Error:
 	var server_ip = ""
 	var uppercase_code = code.to_upper()
@@ -190,17 +174,23 @@ func join_room(code : String) -> Error:
 				return FAILED
 			enet_peer.create_client(server_ip, MULTIPLAYERPORT)
 			multiplayer.multiplayer_peer = enet_peer
+			role = GUEST
 			return OK
 	print("No matching room found. Re-enter code or check that you're connected to the same network.")
 	return FAILED
 
+func _on_connect():
+	# TODO: Once a peer connects, spawn them in and adjust player count
+	increase_player_count()
+
+func _on_disconnect():
+	decrease_player_count() #
+
 ## Increments player count for room. For when a player connects to the host.
-## Handler for multiplayer.peer_connected signal
-func _increase_player_count():
+func increase_player_count():
 	num_players += 1
 ## Decrements player count for room. For when a player disconnects.
-## Handler for multiplayer.peer_disconnected signal
-func _decrease_player_count():
+func decrease_player_count():
 	num_players -= 1
 
 func _exit_tree() -> void:

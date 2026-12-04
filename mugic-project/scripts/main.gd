@@ -1,53 +1,97 @@
 extends Node3D
 
-var screen_stack = ["MainMenu"]
+var screen_stack = ["MainMenu"] ## Stack screen names should match their scene name. Should be String and not enum since the scenes themselves send the signal with their name
 
 # Screens/overlays that can be brought up
+@export var main_menu : PackedScene
 @export var settings_menu : PackedScene
 @export var lobby_connect_screen : PackedScene
+@export var host_room_screen: PackedScene
+@export var level_selection_screen : PackedScene
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	print(NetworkManager.get_local_ip())
 	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
 
-# Signal handlers to open screens and overlays
+# Signal handler for opening screens and overlays
+
 func open_mugic_connection():
 	pass
 
+## Opens the settings menu and connects its signals
 func open_settings():
 	var settings = settings_menu.instantiate()
 	add_child(settings)
 	if screen_stack.back() == "MainMenu":
 		$MainMenu.hide()
 	screen_stack.push_back("SettingsMenu")
-	# Connect signal
+	# Connect signals
 	settings.screen_closed.connect(close_screen)
 
+## Opens the settings menu and connects its signals
 func open_main_menu():
-	pass
+	var menu = main_menu.instantiate()
+	add_child(menu)
+	screen_stack.push_back("MainMenu")
+	# Connect signals
+	menu.app_quit.connect(quit_app)
+	menu.connection_menu_opened.connect(open_mugic_connection)
+	menu.settings_opened.connect(open_settings)
 
+## Opens the settings menu and connects its signals
 func open_singlemultiplayer_select():
 	pass
 
+## Opens the Create vs. Join a room screen
 func open_lobby_connect():
 	var lobby_connect = lobby_connect_screen.instantiate()
 	add_child(lobby_connect)
 	screen_stack.push_back("LobbyConnectScreen")
 	lobby_connect.screen_closed.connect(close_screen)
+	lobby_connect.host_room_screen_opened.connect(open_host_room)
+	lobby_connect.join_room_screen_opened.connect(open_join_room)
+
+## Opens the room 
+func open_host_room():
+	var host_room = host_room_screen.instantiate()
+	add_child(host_room)
+	screen_stack.push_back("HostRoom")
+	host_room.screen_closed.connect(close_screen)
+	host_room.role_select_screen_opened.connect(open_role_select)
+	
+	var code = $NetworkManager.create_room()
+	host_room.update_join_code(code)
+
+func open_join_room():
+	#var join_room = join_room_screen.instantiate()
+	#add_child(join_room)
+	#screen_stack.push_back("JoinRoom")
+	#join_room.screen_closed.connect(close_screen)
+	pass
+
+func open_role_select():
+	#var role_select = role_select_screen.instantiate()
+	#add_child(role_select)
+	#screen_stack.push_back("RoleSelect") # make sure this is right
+	#role_select.screen_closed.connect(close_screen)
+	pass
 
 func open_level_select():
-	pass
+	var level_select = level_selection_screen.instantiate()
+	add_child(level_select)
+	screen_stack.push_back("LevelSelection")
+	# TODO: add a screen_closed signal to level select screen
+	level_select.screen_closed.connect(close_screen)
 
 # Close the game
 func quit_app():
 	get_tree().quit()
 
-# handles signals "settings_closed", and any other closing overlays
+# Handles signals "screen_closed", and any other closing overlays. Usually connected to "Back" buttons
 func close_screen(caller : String):
 	if screen_stack.back() == caller:
 		var calling_node = get_node(caller)
