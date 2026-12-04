@@ -1,6 +1,8 @@
 class_name NetworkManager
 extends Node
 
+signal player_disconnected
+signal player_connected
 
 var room_info : Dictionary
 var broadcaster : PacketPeerUDP
@@ -123,11 +125,11 @@ func set_up_listening():
 		print("Listener failed to bind to listen port " + str(LISTENPORT)
 		+ ". Other applications may currently using this port.")
 
-# Call this to stop listening
+## Call this to stop listening
 func clean_up_listen():
 	listener.close()
 
-# Call this to stop broadcasting
+## Call this to stop broadcasting
 func clean_up_broadcast():
 	broadcaster.close()
 	broadcast_timer.stop()
@@ -186,9 +188,11 @@ func join_room(code : String) -> Error:
 func _on_connect():
 	# TODO: Once a peer connects, spawn them in and adjust player count
 	increase_player_count()
+	player_connected.emit()
 
 func _on_disconnect():
 	decrease_player_count()
+	player_disconnected.emit()
 
 ## Increments player count for room. For when a player connects to the host.
 func increase_player_count():

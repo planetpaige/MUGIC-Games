@@ -12,6 +12,8 @@ var screen_stack = ["MainMenu"] ## Stack screen names should match their scene n
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	open_lobby_connect()
+	$MainMenu.hide()
 	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -51,7 +53,12 @@ func open_singlemultiplayer_select():
 func open_lobby_connect():
 	var lobby_connect = lobby_connect_screen.instantiate()
 	add_child(lobby_connect)
+	# hide previous screen
+	var prev = get_node(screen_stack.back())
+	if prev: 
+		prev.hide()
 	screen_stack.push_back("LobbyConnectScreen")
+	# connect signals
 	lobby_connect.screen_closed.connect(close_screen)
 	lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
 	lobby_connect.join_room_screen_opened.connect(open_join_room)
@@ -60,7 +67,12 @@ func open_lobby_connect():
 func open_waiting_room():
 	var waiting_room = waiting_room_screen.instantiate()
 	add_child(waiting_room)
+	# hide previous screen
+	var prev = get_node(screen_stack.back())
+	if prev: 
+		prev.hide()	
 	screen_stack.push_back("WaitingRoom")
+	# connect signals
 	waiting_room.screen_closed.connect(close_screen)
 	waiting_room.role_select_screen_opened.connect(open_role_select)
 	
@@ -70,16 +82,26 @@ func open_waiting_room():
 func open_join_room():
 	var join_room = join_room_screen.instantiate()
 	add_child(join_room)
+	# hide previous screen
+	var prev = get_node(screen_stack.back())
+	if prev: 
+		prev.hide()	
 	screen_stack.push_back("JoinRoomScreen")
+	# Connect signals
 	join_room.screen_closed.connect(close_screen)
 	join_room.join_attempted.connect(connect_to_room) # TODO
+	
+	$NetworkManager.set_up_listening()
 
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result:
 		open_waiting_room()
 		$WaitingRoom.enable_proceed()
-	
+		$NetworkManager.clean_up_listen()
+
+func _upon_player_connect():
+	$NetworkManager.clean_up_broadcast()
 
 func open_role_select():
 	#var role_select = role_select_screen.instantiate()

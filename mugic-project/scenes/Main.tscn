@@ -26,3 +26,4 @@ metadata/_custom_type_script = "uid://bysoyo1iwsfe5"
 
 [connection signal="app_quit" from="MainMenu" to="." method="quit_app"]
 [connection signal="settings_opened" from="MainMenu" to="." method="open_settings"]
+[connection signal="player_connected" from="NetworkManager" to="." method="_upon_player_connect"]
