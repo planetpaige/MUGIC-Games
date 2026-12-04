@@ -101,15 +101,16 @@ func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result == OK:
 		open_waiting_room()
-		$WaitingRoom.enable_proceed.rpc()
 		$NetworkManager.clean_up_listen()
-		$WaitingRoom.update_player_2_info.rpc()
 		$WaitingRoom.update_join_code.rpc(code)
-		print("successful connection???")
+		print("Successful connection")
 
 ## Specifically for server
 func _upon_player_connect():
+	print("Successful Connection")
 	$NetworkManager.clean_up_broadcast()
+	$NetworkManager.enable_proceed()
+	$WaitingRoom.update_player_2_info.rpc()
 
 func open_role_select():
 	#var role_select = role_select_screen.instantiate()

@@ -175,23 +175,24 @@ func create_room() -> String:
 
 # TODO: call this after pressing client's join screen button
 func join_room(code : String) -> Error:
-	var server_ip = ""
 	var uppercase_code = code.to_upper()
 	# check code against all found room codes and get matching IP
 	for room in found_rooms:
 		if uppercase_code == room["code"]:
-			server_ip = room["ip"]
 			# check that player count is still 1
 			if room["players"] > 1:
 				print("Room already has ", room["players"], "players. Cannot connect.")
 				return FAILED
-			enet_peer.create_client(server_ip, MULTIPLAYERPORT)
+			var result = enet_peer.create_client(room["ip"], MULTIPLAYERPORT)
 			multiplayer.multiplayer_peer = enet_peer
 			role = GUEST
-			return OK
+			if result != OK:
+				print("Error: ", result)
+				return FAILED
+			else:
+				print("Successful creation of client")
+				return OK
 	print("No matching room found. Re-enter code or check that you're connected to the same network.")
-	print(code)
-	print( uppercase_code == found_rooms[0]["code"] )
 	return FAILED
 
 func _on_connect():
