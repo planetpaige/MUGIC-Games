@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://vx4wh7vb0ucd"]
 
+[ext_resource type="Script" uid="uid://da22benxgkgtn" path="res://scripts/HostRoom.gd" id="1_io52e"]
+
 [node name="HostScreen" type="MarginContainer" unique_id=290316917]
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,6 +12,7 @@ theme_override_constants/margin_left = 100
 theme_override_constants/margin_top = 100
 theme_override_constants/margin_right = 100
 theme_override_constants/margin_bottom = 100
+script = ExtResource("1_io52e")
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1080232683]
 layout_mode = 2
@@ -20,6 +23,12 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 22
 text = "Back"
+
+[node name="Proceed" type="Button" parent="MarginContainer2" unique_id=68739729]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 22
+text = "Proceed"
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=412447926]
 layout_mode = 2
@@ -69,3 +78,6 @@ size_flags_horizontal = 3
 text = "Player 2:   
 Waiting...
 Controller status: Not Found"
+
+[connection signal="pressed" from="MarginContainer2/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="MarginContainer2/Proceed" to="." method="_on_proceed_pressed"]
