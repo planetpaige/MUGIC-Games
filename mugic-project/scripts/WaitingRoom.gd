@@ -20,6 +20,10 @@ func _on_proceed_pressed() -> void:
 	print("Proceed pressed, emitting role_select_screen_opened")
 	role_select_screen_opened.emit()
 
+func set_join_code(code: String):
+	$MarginContainer/VBoxContainer/JoinCode.text = code
+
+@rpc("any_peer", "call_remote")
 func update_join_code(code: String):
 	$MarginContainer/VBoxContainer/JoinCode.text = code
 
