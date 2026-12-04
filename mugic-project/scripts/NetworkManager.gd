@@ -44,11 +44,11 @@ func _process(_delta: float) -> void:
 		# check if packet exists is actually for the game
 		if info != null and info.has("code") and info.has("players"): 
 			room["code"] = info["code"]
-			room["players"]
+			room["players"] = info["players"]
 			# Check if room was already found and update player count
-			for r in found_rooms:
-				if r["code"] == room["code"]:
-					r["players"] = room["players"]
+			for existing_room in found_rooms:
+				if existing_room["code"] == room["code"]:
+					existing_room["players"] = room["players"]
 				# If not found, add room to found_rooms
 				else: found_rooms.push_back(room)
 
@@ -86,6 +86,7 @@ func set_up_broadcast(code : String) -> Error:
 	print("Setting up broadcast")
 	# Set info to be broadcast
 	room_info["code"] = code
+	room_info["players"] = num_players
 	# Set up broadcasting port and destination
 	broadcaster = PacketPeerUDP.new()
 	broadcaster.set_broadcast_enabled(true)
@@ -111,6 +112,7 @@ func set_up_broadcast(code : String) -> Error:
 func start_broadcast():
 	print("Broadcasting on address " + broadcast_address)
 	# Update room info then format and send it
+	room_info["players"] = num_players
 	var data = JSON.stringify(room_info)
 	var packet = data.to_ascii_buffer()
 	broadcaster.put_packet(packet)

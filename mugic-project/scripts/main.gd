@@ -106,7 +106,6 @@ func connect_to_room(code):
 		$WaitingRoom.update_player_2_info.rpc()
 		$WaitingRoom.update_join_code.rpc(code)
 		print("successful connection???")
-		print_tree()
 
 ## Specifically for server
 func _upon_player_connect():
