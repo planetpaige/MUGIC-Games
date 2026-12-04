@@ -62,6 +62,7 @@ func open_lobby_connect():
 	lobby_connect.screen_closed.connect(close_screen)
 	lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
 	lobby_connect.join_room_screen_opened.connect(open_join_room)
+	lobby_connect.new_room_requested.connect(create_new_room())
 
 ## Opens the room 
 func open_waiting_room():
@@ -75,9 +76,11 @@ func open_waiting_room():
 	# connect signals
 	waiting_room.screen_closed.connect(close_screen)
 	waiting_room.role_select_screen_opened.connect(open_role_select)
-	
+
+## Called when player presses "Create a room" in LobbyConnectScreen
+func create_new_room():
 	var code = $NetworkManager.create_room()
-	waiting_room.update_join_code(code)
+	$WaitingRoom.update_join_code(code)
 
 func open_join_room():
 	var join_room = join_room_screen.instantiate()
@@ -93,7 +96,7 @@ func open_join_room():
 	
 	$NetworkManager.set_up_listening()
 
-## Specifically for client
+## Specifically for client. Called when player enters a code and presses Enter
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result:
@@ -102,7 +105,7 @@ func connect_to_room(code):
 		$NetworkManager.clean_up_listen()
 		$WaitingRoom.update_player_2_info()
 		print("successful connection???")
-		print(get_tree())
+		print_tree()
 
 ## Specifically for server
 func _upon_player_connect():
