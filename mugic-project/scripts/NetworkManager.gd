@@ -184,7 +184,7 @@ func _on_connect():
 	increase_player_count()
 
 func _on_disconnect():
-	decrease_player_count()
+	decrease_player_count() #
 
 ## Increments player count for room. For when a player connects to the host.
 func increase_player_count():
