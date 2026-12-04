@@ -93,13 +93,18 @@ func open_join_room():
 	
 	$NetworkManager.set_up_listening()
 
+## Specifically for client
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result:
 		open_waiting_room()
 		$WaitingRoom.enable_proceed()
 		$NetworkManager.clean_up_listen()
+		$WaitingRoom.update_player_2_info()
+		print("successful connection???")
+		print(get_tree())
 
+## Specifically for server
 func _upon_player_connect():
 	$NetworkManager.clean_up_broadcast()
 

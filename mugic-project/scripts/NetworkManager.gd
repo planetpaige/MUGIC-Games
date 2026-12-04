@@ -84,6 +84,7 @@ func _start_broadcast_timer():
 ## binds broadcaster to BROADCASTPORT, and starts the broadcast timer. Returns OK if successful, FAILED if
 ## no valid local LAN IPv4 address was found or if failed to bind to port.
 func set_up_broadcast(code : String) -> Error:
+	print("Setting up broadcast")
 	# Set info to be broadcast
 	room_info["code"] = code
 	# Set up broadcasting port and destination
@@ -127,10 +128,12 @@ func set_up_listening():
 
 ## Call this to stop listening
 func clean_up_listen():
+	"Cleaning up listening"
 	listener.close()
 
 ## Call this to stop broadcasting
 func clean_up_broadcast():
+	"Cleaning up broadcasting"
 	broadcaster.close()
 	broadcast_timer.stop()
 	broadcast_timer.queue_free()
@@ -188,10 +191,12 @@ func join_room(code : String) -> Error:
 func _on_connect():
 	# TODO: Once a peer connects, spawn them in and adjust player count
 	increase_player_count()
+	print("Player has connected")
 	player_connected.emit()
 
 func _on_disconnect():
 	decrease_player_count()
+	print("Player has disconnected")
 	player_disconnected.emit()
 
 ## Increments player count for room. For when a player connects to the host.
