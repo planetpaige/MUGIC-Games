@@ -62,7 +62,7 @@ func open_lobby_connect():
 	lobby_connect.screen_closed.connect(close_screen)
 	lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
 	lobby_connect.join_room_screen_opened.connect(open_join_room)
-	lobby_connect.new_room_requested.connect(create_new_room())
+	lobby_connect.new_room_requested.connect(create_new_room)
 
 ## Opens the room 
 func open_waiting_room():
