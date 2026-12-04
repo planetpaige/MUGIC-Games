@@ -7,16 +7,24 @@ signal role_select_screen_opened
 func _ready() -> void:
 	pass # Replace with function body.
 
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
 
 func _on_back_pressed() -> void:
-	screen_closed.emit("HostRoom")
+	screen_closed.emit("WaitingRoom")
 
+@rpc("call_local")
 func _on_proceed_pressed() -> void:
+	# DEBUG TODO
+	print("Proceed pressed, emitting role_select_screen_opened")
 	role_select_screen_opened.emit()
 
 func update_join_code(code: String):
 	$MarginContainer/VBoxContainer/JoinCode.text = code
+
+func disable_proceed():
+	$MarginContainer2/Proceed.disabled = true
+
+func enable_proceed():
+	$MarginContainer2/Proceed.disabled = false

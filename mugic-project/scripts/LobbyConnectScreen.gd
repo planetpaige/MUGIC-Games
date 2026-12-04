@@ -1,7 +1,7 @@
 extends Control
 
 signal screen_closed
-signal host_room_screen_opened
+signal waiting_room_screen_opened
 signal join_room_screen_opened
 
 # Called when the node enters the scene tree for the first time.
@@ -18,7 +18,7 @@ func _on_back_pressed() -> void:
 
 
 func _on_create_button_pressed() -> void:
-	host_room_screen_opened.emit()
+	waiting_room_screen_opened.emit()
 
 
 func _on_join_button_pressed() -> void:

@@ -5,14 +5,18 @@
 [ext_resource type="PackedScene" uid="uid://ckxq4tsx2eqxq" path="res://scenes/SettingsMenu.tscn" id="2_0bbpv"]
 [ext_resource type="PackedScene" uid="uid://bu61ckqywbqkp" path="res://scenes/LobbyConnectScreen.tscn" id="4_c01mt"]
 [ext_resource type="Script" uid="uid://bysoyo1iwsfe5" path="res://scripts/NetworkManager.gd" id="4_rarhs"]
-[ext_resource type="PackedScene" uid="uid://vx4wh7vb0ucd" path="res://scenes/HostRoom.tscn" id="5_nxtc6"]
+[ext_resource type="PackedScene" uid="uid://vx4wh7vb0ucd" path="res://scenes/WaitingRoom.tscn" id="5_nxtc6"]
+[ext_resource type="PackedScene" uid="uid://43nd1tlys5a5" path="res://scenes/LevelSelection.tscn" id="6_jlsqs"]
+[ext_resource type="PackedScene" uid="uid://b5xqwj4rua0gk" path="res://scenes/JoinRoomScreen.tscn" id="7_q8u5g"]
 
 [node name="Main" type="Node3D" unique_id=2146684714]
 script = ExtResource("1_rvslj")
 main_menu = ExtResource("1_elqb8")
 settings_menu = ExtResource("2_0bbpv")
 lobby_connect_screen = ExtResource("4_c01mt")
-host_room_screen = ExtResource("5_nxtc6")
+waiting_room_screen = ExtResource("5_nxtc6")
+level_selection_screen = ExtResource("6_jlsqs")
+join_room_screen = ExtResource("7_q8u5g")
 
 [node name="MainMenu" parent="." unique_id=1233624839 instance=ExtResource("1_elqb8")]
 

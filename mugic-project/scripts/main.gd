@@ -6,8 +6,9 @@ var screen_stack = ["MainMenu"] ## Stack screen names should match their scene n
 @export var main_menu : PackedScene
 @export var settings_menu : PackedScene
 @export var lobby_connect_screen : PackedScene
-@export var host_room_screen: PackedScene
+@export var waiting_room_screen: PackedScene
 @export var level_selection_screen : PackedScene
+@export var join_room_screen : PackedScene
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -52,26 +53,32 @@ func open_lobby_connect():
 	add_child(lobby_connect)
 	screen_stack.push_back("LobbyConnectScreen")
 	lobby_connect.screen_closed.connect(close_screen)
-	lobby_connect.host_room_screen_opened.connect(open_host_room)
+	lobby_connect.waiting_room_screen_opened.connect(open_waiting_room)
 	lobby_connect.join_room_screen_opened.connect(open_join_room)
 
 ## Opens the room 
-func open_host_room():
-	var host_room = host_room_screen.instantiate()
-	add_child(host_room)
-	screen_stack.push_back("HostRoom")
-	host_room.screen_closed.connect(close_screen)
-	host_room.role_select_screen_opened.connect(open_role_select)
+func open_waiting_room():
+	var waiting_room = waiting_room_screen.instantiate()
+	add_child(waiting_room)
+	screen_stack.push_back("WaitingRoom")
+	waiting_room.screen_closed.connect(close_screen)
+	waiting_room.role_select_screen_opened.connect(open_role_select)
 	
 	var code = $NetworkManager.create_room()
-	host_room.update_join_code(code)
+	waiting_room.update_join_code(code)
 
 func open_join_room():
-	#var join_room = join_room_screen.instantiate()
-	#add_child(join_room)
-	#screen_stack.push_back("JoinRoom")
-	#join_room.screen_closed.connect(close_screen)
-	pass
+	var join_room = join_room_screen.instantiate()
+	add_child(join_room)
+	screen_stack.push_back("JoinRoomScreen")
+	join_room.screen_closed.connect(close_screen)
+	join_room.join_attempted.connect(connect_to_room) # TODO
+
+func connect_to_room(code):
+	var result = $NetworkManager.join_room(code)
+	if result:
+		open_waiting_room()
+	
 
 func open_role_select():
 	#var role_select = role_select_screen.instantiate()

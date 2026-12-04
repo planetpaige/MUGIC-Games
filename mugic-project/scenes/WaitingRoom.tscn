@@ -1,8 +1,19 @@
 [gd_scene format=3 uid="uid://vx4wh7vb0ucd"]
 
-[ext_resource type="Script" uid="uid://da22benxgkgtn" path="res://scripts/HostRoom.gd" id="1_io52e"]
+[ext_resource type="Script" uid="uid://da22benxgkgtn" path="res://scripts/WaitingRoom.gd" id="1_jmves"]
 
-[node name="HostScreen" type="MarginContainer" unique_id=290316917]
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_jmves"]
+properties/0/path = NodePath("MarginContainer/VBoxContainer/JoinCode:text")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("MarginContainer/VBoxContainer/Hbox/PanelContainer/PlayerOneLabel:text")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("MarginContainer/VBoxContainer/Hbox/Panel2/PlayerTwoLabel:text")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
+[node name="WaitingRoom" type="MarginContainer" unique_id=290316917]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,7 +23,7 @@ theme_override_constants/margin_left = 100
 theme_override_constants/margin_top = 100
 theme_override_constants/margin_right = 100
 theme_override_constants/margin_bottom = 100
-script = ExtResource("1_io52e")
+script = ExtResource("1_jmves")
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1080232683]
 layout_mode = 2
@@ -28,6 +39,7 @@ text = "Back"
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_font_sizes/font_size = 22
+disabled = true
 text = "Proceed"
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=412447926]
@@ -72,12 +84,15 @@ Controller Status: Connected"
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PlayerOneLabel" type="Label" parent="MarginContainer/VBoxContainer/Hbox/Panel2" unique_id=367364286]
+[node name="PlayerTwoLabel" type="Label" parent="MarginContainer/VBoxContainer/Hbox/Panel2" unique_id=367364286]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Player 2:   
 Waiting...
 Controller status: Not Found"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1300102836]
+replication_config = SubResource("SceneReplicationConfig_jmves")
 
 [connection signal="pressed" from="MarginContainer2/Back" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="MarginContainer2/Proceed" to="." method="_on_proceed_pressed"]

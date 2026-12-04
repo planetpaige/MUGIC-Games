@@ -36,6 +36,10 @@ func _process(_delta: float) -> void:
 		room["ip"] = listener.get_packet_ip()
 		var data = listener.get_packet().get_string_from_ascii()
 		var info = JSON.parse_string(data)
+		
+		# DEBUG TODO delete
+		print("RECEIVED PACKET: ", info)
+		
 		# check if packet exists is actually for the game
 		if info != null and info.has("code") and info.has("players"): 
 			room["code"] = info["code"]
@@ -184,7 +188,7 @@ func _on_connect():
 	increase_player_count()
 
 func _on_disconnect():
-	decrease_player_count() #
+	decrease_player_count()
 
 ## Increments player count for room. For when a player connects to the host.
 func increase_player_count():

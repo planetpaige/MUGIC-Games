@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://b5xqwj4rua0gk"]
 
-[node name="MarginContainer" type="MarginContainer" unique_id=1615347786]
+[ext_resource type="Script" uid="uid://d17xmf0ldbnam" path="res://scripts/JoinRoomScreen.gd" id="1_mi6n5"]
+
+[node name="JoinRoomScreen" type="MarginContainer" unique_id=1615347786]
 offset_right = 1151.0
 offset_bottom = 647.0
 theme_override_constants/margin_left = 100
 theme_override_constants/margin_top = 100
 theme_override_constants/margin_right = 100
 theme_override_constants/margin_bottom = 100
+script = ExtResource("1_mi6n5")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=517494597]
 propagate_maximum_size = false
@@ -35,7 +38,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 27
 
-[node name="LineEdit" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=578585262]
+[node name="CodeEntryBox" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=578585262]
 layout_mode = 2
 theme_override_constants/caret_width = 1
 theme_override_font_sizes/font_size = 70
@@ -48,12 +51,15 @@ layout_mode = 2
 theme_override_constants/separation = 30
 alignment = 1
 
-[node name="Button" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=256029843]
+[node name="BackButton" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=256029843]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Go Back"
 
-[node name="Button2" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1533180737]
+[node name="EnterButton" type="Button" parent="VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1533180737]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Enter"
+
+[connection signal="pressed" from="VBoxContainer/VBoxContainer/HBoxContainer/BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="VBoxContainer/VBoxContainer/HBoxContainer/EnterButton" to="." method="_on_code_entered"]
