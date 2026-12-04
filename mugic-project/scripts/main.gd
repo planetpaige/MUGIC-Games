@@ -80,6 +80,8 @@ func open_waiting_room():
 ## Called when player presses "Create a room" in LobbyConnectScreen
 func create_new_room():
 	var code = $NetworkManager.create_room()
+	# Spawn in the waiting room via MultiplayerSpawner
+	open_waiting_room()
 	$WaitingRoom.set_join_code(code)
 
 func open_join_room():
@@ -100,14 +102,14 @@ func open_join_room():
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result == OK:
-		open_waiting_room()
-		$NetworkManager.clean_up_listen()
-		$WaitingRoom.update_join_code.rpc(code)
+		#open_waiting_room()
+		#$NetworkManager.clean_up_listen()
+		#$WaitingRoom.update_join_code.rpc(code)
 		print("Successful connection")
 		# debug
-		$WaitingRoom.test_connection.rpc(code)
-		$WaitingRoom.test_connection.rpc(code)
-		$WaitingRoom.test_connection.rpc(code)
+		#$WaitingRoom.test_connection.rpc(code)
+		#$WaitingRoom.test_connection.rpc(code)
+		#$WaitingRoom.test_connection.rpc(code)
 
 ## Specifically for server
 func _upon_player_connect():

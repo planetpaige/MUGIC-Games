@@ -24,6 +24,11 @@ join_room_screen = ExtResource("7_q8u5g")
 script = ExtResource("4_rarhs")
 metadata/_custom_type_script = "uid://bysoyo1iwsfe5"
 
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1065810235]
+_spawnable_scenes = PackedStringArray("uid://vx4wh7vb0ucd")
+spawn_path = NodePath("..")
+spawn_limit = 1
+
 [connection signal="app_quit" from="MainMenu" to="." method="quit_app"]
 [connection signal="settings_opened" from="MainMenu" to="." method="open_settings"]
 [connection signal="player_connected" from="NetworkManager" to="." method="_upon_player_connect"]
