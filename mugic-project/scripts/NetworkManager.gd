@@ -27,7 +27,7 @@ var player_id
 	#pass # Replace with function body.
 
 # TODO: rpc, multiplayer synchronizer, multiplayer spawner
-
+# TODO: for some reason the peer_connected and disconnected signals are never firing
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:

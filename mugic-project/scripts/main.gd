@@ -68,6 +68,7 @@ func open_lobby_connect():
 func open_waiting_room():
 	var waiting_room = waiting_room_screen.instantiate()
 	add_child(waiting_room)
+	waiting_room.name = "WaitingRoom"
 	# hide previous screen
 	var prev = get_node(screen_stack.back())
 	if prev: 
@@ -106,12 +107,12 @@ func connect_to_room(code):
 		print("Successful connection")
 		$JoinRoomScreen.hide()
 		# debug
-		$WaitingRoom.test_connection.rpc(code)
+		#$WaitingRoom.test_connection.rpc()
 		print("two")
-		$WaitingRoom.enable_proceed.rpc()
-		$WaitingRoom.update_player_2_info.rpc()
-		#$WaitingRoom.test_connection.rpc(code)
-		#$WaitingRoom.test_connection.rpc(code)
+		#$WaitingRoom.enable_proceed.rpc()
+		#$WaitingRoom.update_player_2_info.rpc()
+		#$WaitingRoom.test_connection.rpc()
+		#$WaitingRoom.test_connection.rpc()
 
 ## Specifically for server
 func _upon_player_connect():
@@ -138,6 +139,10 @@ func open_level_select():
 # Close the game
 func quit_app():
 	get_tree().quit()
+
+func _input(event: InputEvent) -> void:
+	if Input.is_action_just_pressed("player_move_forward"):
+		$WaitingRoom.test_connection.rpc()
 
 # Handles signals "screen_closed", and any other closing overlays. Usually connected to "Back" buttons
 func close_screen(caller : String):
