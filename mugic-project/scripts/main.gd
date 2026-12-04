@@ -104,6 +104,10 @@ func connect_to_room(code):
 		$NetworkManager.clean_up_listen()
 		$WaitingRoom.update_join_code.rpc(code)
 		print("Successful connection")
+		# debug
+		$WaitingRoom.test_connection.rpc(code)
+		$WaitingRoom.test_connection.rpc(code)
+		$WaitingRoom.test_connection.rpc(code)
 
 ## Specifically for server
 func _upon_player_connect():

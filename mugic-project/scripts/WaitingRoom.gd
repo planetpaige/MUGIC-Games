@@ -37,3 +37,8 @@ func enable_proceed():
 func update_player_2_info():
 	# TODO: make it actually accurate
 	$MarginContainer/VBoxContainer/Hbox/Panel2/PlayerTwoLabel.text = "Player 2: \nConnected\nController status: Not Found"
+
+@rpc("any_peer","call_local")
+func test_connection():
+	print("AAAAAAAAAAAAAAAA")
+	
