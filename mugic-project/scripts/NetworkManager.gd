@@ -51,6 +51,7 @@ func _process(_delta: float) -> void:
 					existing_room["players"] = room["players"]
 				# If not found, add room to found_rooms
 				else: found_rooms.push_back(room)
+			if found_rooms.size() == 0: found_rooms.push_back(room)
 
 ## Returns local IP of computer as a String. Returns empty string if fail
 static func get_local_ip() -> String:
@@ -189,6 +190,8 @@ func join_room(code : String) -> Error:
 			role = GUEST
 			return OK
 	print("No matching room found. Re-enter code or check that you're connected to the same network.")
+	print(code)
+	print( uppercase_code == found_rooms[0]["code"] )
 	return FAILED
 
 func _on_connect():

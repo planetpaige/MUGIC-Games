@@ -99,7 +99,7 @@ func open_join_room():
 ## Specifically for client. Called when player enters a code and presses Enter
 func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
-	if result:
+	if result == OK:
 		open_waiting_room()
 		$WaitingRoom.enable_proceed.rpc()
 		$NetworkManager.clean_up_listen()
