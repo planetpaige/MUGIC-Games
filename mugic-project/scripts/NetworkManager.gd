@@ -11,8 +11,7 @@ var enet_peer = ENetMultiplayerPeer.new()
 
 var broadcast_timer : Timer
 @export var broadcast_interval = 1.0
-const LISTENPORT : int = 4333
-const BROADCASTPORT : int = 4334
+const BROADCASTPORT : int = 4334 # broadcast and listen happen on the same port
 const MULTIPLAYERPORT : int = 4335
 var found_rooms : Array # ex room. {"ip": "192.169.1.10", "code": "YDX-EHA", "players": 1}
 var broadcast_address : String
@@ -116,27 +115,29 @@ func start_broadcast():
 	var packet = data.to_ascii_buffer()
 	broadcaster.put_packet(packet)
 
-## Called when user wants to join a room. Creates a listener and binds to the LISTENPORT
+## Called when user wants to join a room. Creates a listener and binds to the BROADCASTPORT
 func set_up_listening():
 	listener = PacketPeerUDP.new()
-	var result = listener.bind(LISTENPORT)
+	var result = listener.bind(BROADCASTPORT)
 	if result == OK:
-		print("Listener successfully binded to listen port " + str(LISTENPORT))
+		print("Listener successfully binded to listen port " + str(BROADCASTPORT))
 	else:
-		print("Listener failed to bind to listen port " + str(LISTENPORT)
+		print("Listener failed to bind to listen port " + str(BROADCASTPORT)
 		+ ". Other applications may currently using this port.")
 
 ## Call this to stop listening
 func clean_up_listen():
-	"Cleaning up listening"
-	listener.close()
+	if listener:
+		"Cleaning up listening"
+		listener.close()
 
 ## Call this to stop broadcasting
 func clean_up_broadcast():
 	"Cleaning up broadcasting"
-	broadcaster.close()
-	broadcast_timer.stop()
-	broadcast_timer.queue_free()
+	if broadcaster:
+		broadcaster.close()
+		broadcast_timer.stop()
+		broadcast_timer.queue_free()
 	
 func clean():
 	if broadcaster != null: 
