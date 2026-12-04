@@ -29,6 +29,7 @@ func disable_proceed():
 func enable_proceed():
 	$MarginContainer2/Proceed.disabled = false
 
+@rpc("any_peer","call_local")
 func update_player_2_info():
 	# TODO: make it actually accurate
 	$MarginContainer/VBoxContainer/Hbox/Panel2/PlayerTwoLabel.text = "Player 2: \nConnected\nController status: Not Found"

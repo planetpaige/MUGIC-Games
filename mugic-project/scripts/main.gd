@@ -80,7 +80,7 @@ func open_waiting_room():
 ## Called when player presses "Create a room" in LobbyConnectScreen
 func create_new_room():
 	var code = $NetworkManager.create_room()
-	$WaitingRoom.update_join_code(code)
+	$WaitingRoom.update_join_code.rpc(code)
 
 func open_join_room():
 	var join_room = join_room_screen.instantiate()
@@ -101,9 +101,9 @@ func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result:
 		open_waiting_room()
-		$WaitingRoom.enable_proceed()
+		$WaitingRoom.enable_proceed.rpc()
 		$NetworkManager.clean_up_listen()
-		$WaitingRoom.update_player_2_info()
+		$WaitingRoom.update_player_2_info.rpc()
 		print("successful connection???")
 		print_tree()
 
