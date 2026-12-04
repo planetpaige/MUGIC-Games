@@ -78,6 +78,7 @@ func connect_to_room(code):
 	var result = $NetworkManager.join_room(code)
 	if result:
 		open_waiting_room()
+		$WaitingRoom.enable_proceed()
 	
 
 func open_role_select():
