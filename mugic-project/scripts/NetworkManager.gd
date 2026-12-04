@@ -198,13 +198,13 @@ func join_room(code : String) -> Error:
 	print("No matching room found. Re-enter code or check that you're connected to the same network.")
 	return FAILED
 
-func _on_connect():
+func _on_connect(id):
 	# TODO: Once a peer connects, spawn them in and adjust player count
 	increase_player_count()
 	print("Player has connected")
 	player_connected.emit()
 
-func _on_disconnect():
+func _on_disconnect(id):
 	decrease_player_count()
 	print("Player has disconnected")
 	player_disconnected.emit()
