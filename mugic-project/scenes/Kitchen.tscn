@@ -225,26 +225,33 @@ layout_mode = 2
 focus_mode = 0
 text = "Back to connection (Esc)"
 
-[node name="Inversions" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Inversions" type="HFlowContainer" parent="Controls/HUD/Panel/VBox"]
 layout_mode = 2
 
 [node name="InvertPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "Invert pitch"
+text = "Reverse walking forward/back"
 
 [node name="InvertRoll" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "Invert roll"
+text = "Reverse sideways movement"
 
 [node name="InvertYaw" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "Invert yaw"
+text = "Reverse turning left/right"
+
+[node name="InvertLookPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reverse look up/down"
+tooltip_text = "Changes vertical looking only; return to neutral after changing a direction."
 
 [node name="Calibration" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
 layout_mode = 2
@@ -295,3 +302,5 @@ text = "Off"
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertRoll" to="." method="_on_invert_roll_toggled"]
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertYaw" to="." method="_on_invert_yaw_toggled"]
 [connection signal="value_changed" from="Controls/HUD/Panel/VBox/Calibration/RecalibrationInterval" to="." method="_on_recalibration_interval_changed"]
+
+[connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertLookPitch" to="." method="_on_invert_look_pitch_toggled"]

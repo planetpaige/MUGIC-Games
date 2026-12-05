@@ -15,6 +15,7 @@ This increment implements local calibration/practice and the handoff to the exis
 - A stable resting pose requires 1.5 seconds of fresh orientation/acceleration readings and at least ten samples. Capture calls the existing parser calibration, then waits for a fresh reading without replacing the captured neutral with a tilted pose.
 - Ten practice steps cover walking forward/back, stepping left/right, turning left/right, switching to Look mode, looking up/down and a one-flick egg exercise. They reuse gameplay input code.
 - Live feedback, retry, skip-practice after calibration, recenter/restart, Back and keyboard practice are available. Device loss or a stream gap revokes readiness.
+- Direction controls are available throughout device setup. Guided yaw and vertical look default to reversed based on player feedback; each is adjustable, and look pitch is independent of walking pitch.
 - Continue opens the kitchen with the same reference and axis inversions. Guided input uses manual recentering; the diagnostic kitchen shortcut retains its original auto-recenter controls/default. Keyboard practice enters a keyboard-only kitchen.
 - No BLE transport/parser changes, saved player profiles, recipe-state implementation, or LAN code changes are part of this task.
 

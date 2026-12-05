@@ -11,6 +11,8 @@ extends Node
 		auto_recalibration_seconds = maxf(value, 0.0)
 		_recalibration_elapsed = 0.0
 @export var invert_pitch := false
+## Look-mode pitch is separate from the walking forward/back pitch preference.
+@export var invert_look_pitch := false
 @export var invert_roll := false
 @export var invert_yaw := false
 
@@ -97,6 +99,7 @@ func calibration_profile() -> Dictionary:
 		"dead_zone_degrees": dead_zone_degrees,
 		"full_speed_degrees": full_speed_degrees,
 		"invert_pitch": invert_pitch, "invert_roll": invert_roll, "invert_yaw": invert_yaw,
+		"invert_look_pitch": invert_look_pitch,
 		"auto_recalibration_seconds": auto_recalibration_seconds,
 	}
 
@@ -107,6 +110,7 @@ func use_calibration_profile(profile: Dictionary) -> void:
 	dead_zone_degrees = profile["dead_zone_degrees"]
 	full_speed_degrees = profile["full_speed_degrees"]
 	invert_pitch = profile["invert_pitch"]
+	invert_look_pitch = profile.get("invert_look_pitch", profile["invert_pitch"])
 	invert_roll = profile["invert_roll"]
 	invert_yaw = profile["invert_yaw"]
 	auto_recalibration_seconds = profile["auto_recalibration_seconds"]
@@ -133,7 +137,7 @@ func _update_output() -> void:
 	var roll := _axis(angles.z, invert_roll)
 	look.x = yaw
 	if look_mode:
-		look.y = pitch
+		look.y = _axis(angles.x, invert_look_pitch)
 	else:
 		movement = Vector2(roll, pitch).limit_length()
 

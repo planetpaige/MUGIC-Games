@@ -91,7 +91,7 @@ func _test_device(main) -> void:
 	_check(not tutorial.step_passed, "The wrong direction must not pass a lesson")
 	_feed(main)
 	var movements := [Vector3(-25, 0, 0), Vector3(25, 0, 0), Vector3(0, 0, -25),
-		Vector3(0, 0, 25), Vector3(0, 25, 0), Vector3(0, -25, 0)]
+		Vector3(0, 0, 25), Vector3(0, -25, 0), Vector3(0, 25, 0)]
 	for movement in movements:
 		_feed(main)
 		for sample in range(6):
@@ -103,7 +103,7 @@ func _test_device(main) -> void:
 	tutorial.switch_mode()
 	_check(tutorial.step_passed and tutorial.motion_input.look_mode, "Mode lesson must switch into Look")
 	tutorial.next_step()
-	for pitch in [25.0, -25.0]:
+	for pitch in [-25.0, 25.0]:
 		_feed(main)
 		for sample in range(6):
 			_feed(main, pitch)
@@ -121,7 +121,7 @@ func _test_device(main) -> void:
 	_check(tutorial.phase == tutorial.Phase.CALIBRATE and not tutorial.calibrated,
 		"Losing data at Ready must revoke readiness")
 	_calibrate(main)
-	tutorial.get_node("Margin/Scroll/Content/Inversions/Yaw").button_pressed = true
+	tutorial.get_node("%ReverseTurn").button_pressed = true
 	tutorial.skip_practice()
 	var completed := [0]
 	tutorial.completed.connect(func(_profile): completed[0] += 1)
@@ -133,8 +133,15 @@ func _test_device(main) -> void:
 	_check(is_instance_valid(main.kitchen_test) and not is_instance_valid(main.calibration_tutorial),
 		"Continue must replace tutorial with kitchen under the existing connection owner")
 	var mapping = main.kitchen_test.get_node("KitchenPlayer/MugicInput")
-	_check(mapping.invert_yaw and mapping.auto_recalibration_seconds == 0.0,
+	_check(mapping.invert_yaw and mapping.invert_look_pitch and not mapping.invert_pitch and mapping.auto_recalibration_seconds == 0.0,
 		"Kitchen must inherit calibrated settings")
+	_check(main.kitchen_test.get_node("%InvertLookPitch").button_pressed
+		and main.kitchen_test.get_node("%InvertYaw").button_pressed,
+		"Kitchen toggles must display the inherited look and turn settings")
+	main.kitchen_test.get_node("%InvertLookPitch").button_pressed = false
+	_check(not mapping.invert_look_pitch and not mapping.invert_pitch,
+		"Kitchen look toggle must update only the look preference")
+	main.kitchen_test.get_node("%InvertLookPitch").button_pressed = true
 	_feed(main, -30)
 	_check(mapping.movement.is_zero_approx() and not mapping.armed,
 		"A held gesture at scene transition must not become a new neutral or move the player")
@@ -205,6 +212,53 @@ func _test_keyboard(main) -> void:
 		"Escape must close setup and remove subscriptions")
 
 
+func _test_direction_options(main) -> void:
+	var tutorial = _open(main)
+	tutorial.tick(0.0)
+	_check(tutorial.get_node("%Inversions").visible, "Direction options must be available before calibration")
+	_check(tutorial.get_node("%ReverseTurn").button_pressed and tutorial.get_node("%ReverseLook").button_pressed,
+		"Guided defaults must reverse mirrored turning and vertical look, and show the correct toggles")
+	_calibrate(main)
+	tutorial.step = 4 # Turn left; exercise both user-selectable yaw conventions.
+	for reversed in [true, false]:
+		tutorial.get_node("%ReverseTurn").button_pressed = reversed
+		tutorial.repeat_step()
+		_feed(main)
+		for sample in range(6):
+			_feed(main, 0, -25 if reversed else 25)
+		var center: float = tutorial.get_node("%MotionPreview").size.x * 0.5
+		var marker: Control = tutorial.get_node("%Marker")
+		_check(tutorial.step_passed and marker.position.x + marker.size.x * 0.5 < center,
+			"With either yaw convention, an accepted left turn must move the demo dot left")
+	tutorial.get_node("%ReverseTurn").button_pressed = true
+	_check(not tutorial.step_passed and tutorial.motion_input.look.is_zero_approx(),
+		"Changing direction must clear the old success and wait for neutral")
+	tutorial.step = 7 # Look up.
+	tutorial.motion_input.look_mode = true
+	for reversed in [true, false]:
+		tutorial.get_node("%ReverseLook").button_pressed = reversed
+		tutorial.repeat_step()
+		_feed(main)
+		for sample in range(6):
+			_feed(main, -25 if reversed else 25)
+		var center: float = tutorial.get_node("%MotionPreview").size.y * 0.5
+		var marker: Control = tutorial.get_node("%Marker")
+		_check(tutorial.step_passed and marker.position.y + marker.size.y * 0.5 < center,
+			"With either pitch convention, an accepted upward look must move the demo dot up")
+		_check(not tutorial.motion_input.invert_pitch, "Look reversal must not change the walking pitch preference")
+		tutorial.motion_input.look_mode = false
+		_feed(main)
+		_feed(main, -30)
+		_check(tutorial.motion_input.movement.y == -1.0, "Forward walking must keep its direction with either look preference")
+		tutorial.motion_input.look_mode = true
+	tutorial.get_node("%ReverseLook").button_pressed = true
+	tutorial.restart_calibration()
+	_check(tutorial.motion_input.invert_yaw and tutorial.motion_input.invert_look_pitch,
+		"Recentering must preserve the chosen direction settings")
+	main._close_calibration_tutorial()
+	await process_frame
+
+
 func _test_connection_layout() -> void:
 	# A Control under Node2D can be visible but have a zero-sized clipped layout.
 	# Test the real parent hierarchy, not only a standalone tutorial scene.
@@ -245,6 +299,7 @@ func _run() -> void:
 	var main = load("res://scenes/TestConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)
 	root.add_child(main)
+	await _test_direction_options(main)
 	await _test_device(main)
 	await _test_keyboard(main)
 	main.free()

@@ -11,6 +11,7 @@ var keyboard_only := false
 func _ready() -> void:
 	%BackButton.visible = not back_requested.get_connections().is_empty()
 	%InvertPitch.set_pressed_no_signal(motion_input.invert_pitch)
+	%InvertLookPitch.set_pressed_no_signal(motion_input.invert_look_pitch)
 	%InvertRoll.set_pressed_no_signal(motion_input.invert_roll)
 	%InvertYaw.set_pressed_no_signal(motion_input.invert_yaw)
 	%RecalibrationInterval.max_value = maxf(
@@ -55,14 +56,22 @@ func _on_back_requested() -> void:
 
 func _on_invert_pitch_toggled(enabled: bool) -> void:
 	motion_input.invert_pitch = enabled
+	motion_input.stop()
+
+
+func _on_invert_look_pitch_toggled(enabled: bool) -> void:
+	motion_input.invert_look_pitch = enabled
+	motion_input.stop()
 
 
 func _on_invert_roll_toggled(enabled: bool) -> void:
 	motion_input.invert_roll = enabled
+	motion_input.stop()
 
 
 func _on_invert_yaw_toggled(enabled: bool) -> void:
 	motion_input.invert_yaw = enabled
+	motion_input.stop()
 
 
 func _on_recalibration_interval_changed(seconds: float) -> void:

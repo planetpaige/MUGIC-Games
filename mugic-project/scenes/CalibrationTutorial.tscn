@@ -16,6 +16,8 @@ script = ExtResource("1")
 [node name="MugicInput" type="Node" parent="."]
 script = ExtResource("2")
 auto_recalibration_seconds = 0.0
+invert_look_pitch = true
+invert_yaw = true
 
 [node name="EggInput" type="Node3D" parent="."]
 script = ExtResource("3")
@@ -128,25 +130,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 0.8, 1)
 autowrap_mode = 2
 
-[node name="Inversions" type="HFlowContainer" parent="Margin/Scroll/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Pitch" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
-layout_mode = 2
-focus_mode = 0
-text = "Invert pitch"
-
-[node name="Roll" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
-layout_mode = 2
-focus_mode = 0
-text = "Invert roll"
-
-[node name="Yaw" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
-layout_mode = 2
-focus_mode = 0
-text = "Invert yaw"
-
 [node name="Actions" type="HFlowContainer" parent="Margin/Scroll/Content"]
 layout_mode = 2
 theme_override_constants/h_separation = 12
@@ -210,10 +193,50 @@ layout_mode = 2
 focus_mode = 0
 text = "Back (Esc)"
 
+[node name="DirectionTitle" type="Label" parent="Margin/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Movement direction"
+
+[node name="DirectionHelp" type="Label" parent="Margin/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+text = "Dot moving the wrong way? Reverse that control below, return to rest, then try again. These choices carry into the kitchen."
+
+[node name="Inversions" type="HFlowContainer" parent="Margin/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReverseWalk" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reverse walking forward/back"
+
+[node name="ReverseSideways" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reverse sideways movement"
+
+[node name="ReverseTurn" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reverse turning left/right"
+
+[node name="ReverseLook" type="CheckButton" parent="Margin/Scroll/Content/Inversions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reverse look up/down"
+tooltip_text = "Changes vertical looking only; walking forward/back keeps its own setting."
+
 [connection signal="egg_cracked" from="EggInput" to="." method="_on_egg_cracked"]
-[connection signal="toggled" from="Margin/Scroll/Content/Inversions/Pitch" to="." method="_on_invert_pitch"]
-[connection signal="toggled" from="Margin/Scroll/Content/Inversions/Roll" to="." method="_on_invert_roll"]
-[connection signal="toggled" from="Margin/Scroll/Content/Inversions/Yaw" to="." method="_on_invert_yaw"]
+[connection signal="toggled" from="Margin/Scroll/Content/Inversions/ReverseWalk" to="." method="_on_invert_pitch"]
+[connection signal="toggled" from="Margin/Scroll/Content/Inversions/ReverseSideways" to="." method="_on_invert_roll"]
+[connection signal="toggled" from="Margin/Scroll/Content/Inversions/ReverseTurn" to="." method="_on_invert_yaw"]
 [connection signal="pressed" from="Margin/Scroll/Content/Actions/Next" to="." method="next_step"]
 [connection signal="pressed" from="Margin/Scroll/Content/Actions/Repeat" to="." method="repeat_step"]
 [connection signal="pressed" from="Margin/Scroll/Content/Actions/SwitchMode" to="." method="switch_mode"]
@@ -223,3 +246,5 @@ text = "Back (Esc)"
 [connection signal="pressed" from="Margin/Scroll/Content/Options/Keyboard" to="." method="use_keyboard"]
 [connection signal="pressed" from="Margin/Scroll/Content/Options/Device" to="." method="use_device"]
 [connection signal="pressed" from="Margin/Scroll/Content/Options/Back" to="." method="_on_back_pressed"]
+
+[connection signal="toggled" from="Margin/Scroll/Content/Inversions/ReverseLook" to="." method="_on_invert_look_pitch"]

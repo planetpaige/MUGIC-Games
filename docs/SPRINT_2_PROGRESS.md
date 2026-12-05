@@ -1,5 +1,16 @@
 # Sprint #2 progress log
 
+## 2026-12-05 — Direction preferences for mirrored sensor input
+
+Player hardware feedback reported left/right turning and upward/downward looking felt reversed. Guided setup now defaults `invert_yaw` and the new `invert_look_pitch` to true, with visible toggles to change either convention. These defaults respond to the reported grip/orientation; they are not a new universal parser convention. The existing diagnostic kitchen shortcut retains its prior default directions.
+
+Changed `MugicPlayerInput.gd` to separate vertical-look inversion from forward/back walking inversion, including calibration-profile transfer. The parser and cooking gesture detectors are unchanged. `CalibrationTutorial.gd` / `.tscn` now expose clearly named direction controls before calibration, throughout practice and at Ready, synchronize the toggle states with the mapping, and explain what to do when the dot moves the wrong way. The options are below the navigation buttons in the scrollable setup screen. A direction change clears the current lesson result and requires neutral again. `Kitchen.gd` / `.tscn` expose matching controls and restore the selected values on handoff. Preferences remain session-only; keyboard directions are unaffected.
+
+Extended `test_calibration_tutorial.gd` with both yaw/pitch conventions, actual marker direction, independent forward walking, neutral rearming, recenter preservation, default-toggle synchronization and kitchen-setting transfer. Updated the implementation spec and current-task scope. Physical MUGIC retesting remains necessary to confirm the new defaults with the player's device and grip.
+
+Verification: Godot 4.7.2 onboarding suite **138 checks, 0 failures**; kitchen movement suite **78 checks, 0 failures**. Visually inspected the standalone setup screen and confirmed the four direction controls are visible before calibration, with turning and look reversal enabled. `git diff --check` passed. Headless runs retain the environment’s macOS certificate lookup diagnostic.
+
+
 ## 2026-12-05 — Fixed blank screen after BLE connection
 
 The BLE Scan signal still calls `_on_enter_device_name()`, and a successful device connection calls `open_calibration_tutorial()`. The blank screen came from the tutorial's UI parent: its full-rect `Control` was attached directly to the connection scene's `Node2D`, producing a zero-sized tutorial/background and a zero-height scroll area. The previous standalone visual check did not exercise this parent hierarchy.

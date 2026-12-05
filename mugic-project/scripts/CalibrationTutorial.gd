@@ -25,7 +25,7 @@ const STEPS := [
 	["Turn left", "Rotate the controller left, then return to rest.", "Left arrow", "look", 0, 1.0],
 	["Turn right", "Rotate the controller right, then return to rest.", "Right arrow", "look", 0, -1.0],
 	["Switch to Look mode", "Press M or the Switch mode button. Look mode keeps your feet still.", "M", "mode", 0, 0.0],
-	["Look up", "Tilt to look up, then return to rest. Use Invert pitch if needed.", "Up arrow", "look", 1, 1.0],
+	["Look up", "Tilt the controller upward, then return to rest. If the dot goes down, toggle Reverse look up/down.", "Up arrow", "look", 1, 1.0],
 	["Look down", "Tilt to look down, then return to rest.", "Down arrow", "look", 1, -1.0],
 	["Crack an egg", "Make one deliberate flick. Cooking actions use their own controls. In the kitchen, M switches between Walk and Look.", "Space", "flick", 0, 0.0],
 ]
@@ -55,6 +55,10 @@ var _look := Vector2.ZERO
 func _ready() -> void:
 	# Setup defines a deliberate neutral pose; held gestures must not redefine it.
 	motion_input.auto_recalibration_seconds = 0.0
+	%ReverseWalk.set_pressed_no_signal(motion_input.invert_pitch)
+	%ReverseLook.set_pressed_no_signal(motion_input.invert_look_pitch)
+	%ReverseSideways.set_pressed_no_signal(motion_input.invert_roll)
+	%ReverseTurn.set_pressed_no_signal(motion_input.invert_yaw)
 	egg.keyboard_enabled = false
 	egg.movement_enabled = false
 	if keyboard_mode:
@@ -280,16 +284,25 @@ func finish() -> void:
 
 func _on_invert_pitch(enabled: bool) -> void:
 	motion_input.invert_pitch = enabled
+	motion_input.stop()
+	repeat_step()
+
+
+func _on_invert_look_pitch(enabled: bool) -> void:
+	motion_input.invert_look_pitch = enabled
+	motion_input.stop()
 	repeat_step()
 
 
 func _on_invert_roll(enabled: bool) -> void:
 	motion_input.invert_roll = enabled
+	motion_input.stop()
 	repeat_step()
 
 
 func _on_invert_yaw(enabled: bool) -> void:
 	motion_input.invert_yaw = enabled
+	motion_input.stop()
 	repeat_step()
 
 
@@ -323,7 +336,9 @@ func _update_ui() -> void:
 	%SwitchMode.visible = phase == Phase.PRACTICE and STEPS[mini(step, STEPS.size() - 1)][3] == "mode"
 	%Keyboard.visible = not keyboard_mode
 	%Device.visible = keyboard_mode
-	%Inversions.visible = not keyboard_mode and phase == Phase.PRACTICE
+	%Inversions.visible = not keyboard_mode
+	%DirectionTitle.visible = not keyboard_mode
+	%DirectionHelp.visible = not keyboard_mode
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
