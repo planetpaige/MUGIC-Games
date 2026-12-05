@@ -10,6 +10,7 @@ This increment implements local calibration/practice and the handoff to the exis
 
 ## Implemented scope
 
+- The tutorial is mounted under the connection scene’s existing `CanvasLayer` so it fills the viewport.
 - `CalibrationTutorial.tscn` opens from the connection screen's **Controller setup & practice** button, or automatically when a device connects while that screen is visible.
 - A stable resting pose requires 1.5 seconds of fresh orientation/acceleration readings and at least ten samples. Capture calls the existing parser calibration, then waits for a fresh reading without replacing the captured neutral with a tilted pose.
 - Ten practice steps cover walking forward/back, stepping left/right, turning left/right, switching to Look mode, looking up/down and a one-flick egg exercise. They reuse gameplay input code.

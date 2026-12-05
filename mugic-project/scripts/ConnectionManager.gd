@@ -208,7 +208,9 @@ func open_calibration_tutorial() -> void:
 	calibration_tutorial.calibration_requested.connect(mugic.calibrate)
 	calibration_tutorial.completed.connect(_finish_calibration_tutorial, CONNECT_DEFERRED)
 	calibration_tutorial.back_requested.connect(_close_calibration_tutorial, CONNECT_DEFERRED)
-	add_child(calibration_tutorial)
+	# A Control directly under this Node2D has no parent layout rectangle.
+	# CanvasLayer anchors the tutorial to the viewport and keeps it above the world.
+	$CanvasLayer.add_child(calibration_tutorial)
 	motion_updated.connect(Callable(calibration_tutorial, "apply_motion"))
 	connection_ui.hide()
 	multiplayer_menu.hide()
@@ -219,7 +221,7 @@ func _close_calibration_tutorial() -> void:
 	if not is_instance_valid(calibration_tutorial):
 		return
 	motion_updated.disconnect(Callable(calibration_tutorial, "apply_motion"))
-	remove_child(calibration_tutorial)
+	calibration_tutorial.get_parent().remove_child(calibration_tutorial)
 	calibration_tutorial.queue_free()
 	calibration_tutorial = null
 	connection_ui.show()

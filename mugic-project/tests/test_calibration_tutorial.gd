@@ -205,7 +205,43 @@ func _test_keyboard(main) -> void:
 		"Escape must close setup and remove subscriptions")
 
 
+func _test_connection_layout() -> void:
+	# A Control under Node2D can be visible but have a zero-sized clipped layout.
+	# Test the real parent hierarchy, not only a standalone tutorial scene.
+	for scene_path in ["res://scenes/TestConnectionManager.tscn", "res://scenes/ConnectionManager.tscn"]:
+		var viewport := SubViewport.new()
+		viewport.size = Vector2i(1152, 648)
+		root.add_child(viewport)
+		var main = load(scene_path).instantiate()
+		main.set_script(OfflineConnection)
+		viewport.add_child(main)
+		for cycle in range(2):
+			var tutorial = _open(main)
+			for dimensions in [Vector2i(1152, 648), Vector2i(800, 600)]:
+				viewport.size = dimensions
+				for frame in range(4):
+					await process_frame
+				var screen := Rect2(Vector2.ZERO, Vector2(dimensions))
+				_check(tutorial.get_global_rect().is_equal_approx(screen),
+					"Tutorial opened from connection must fill its viewport, including after resize")
+				_check(tutorial.get_node("Background").get_global_rect().is_equal_approx(screen),
+					"Tutorial background must cover the screen")
+				var scroll: ScrollContainer = tutorial.get_node("Margin/Scroll")
+				var title: Label = tutorial.get_node("Margin/Scroll/Content/Title")
+				var keyboard: Button = tutorial.get_node("%Keyboard")
+				_check(scroll.size.y > 0 and scroll.get_global_rect().encloses(title.get_global_rect()),
+					"The tutorial title must be inside the visible scroll area")
+				_check(keyboard.is_visible_in_tree() and scroll.get_global_rect().encloses(keyboard.get_global_rect()),
+					"Keyboard practice must be visible and reachable from the connection screen")
+			main._close_calibration_tutorial()
+			await process_frame
+			_check(main.connection_ui.visible and main.motion_updated.get_connections().is_empty(),
+				"Closing layered tutorial must restore connection UI and remove the motion receiver")
+		viewport.free()
+
+
 func _run() -> void:
+	await _test_connection_layout()
 	var main = load("res://scenes/TestConnectionManager.tscn").instantiate()
 	main.set_script(OfflineConnection)
 	root.add_child(main)

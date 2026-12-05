@@ -1,5 +1,16 @@
 # Sprint #2 progress log
 
+## 2026-12-05 — Fixed blank screen after BLE connection
+
+The BLE Scan signal still calls `_on_enter_device_name()`, and a successful device connection calls `open_calibration_tutorial()`. The blank screen came from the tutorial's UI parent: its full-rect `Control` was attached directly to the connection scene's `Node2D`, producing a zero-sized tutorial/background and a zero-height scroll area. The previous standalone visual check did not exercise this parent hierarchy.
+
+Updated `scripts/ConnectionManager.gd` to put the tutorial under the existing `CanvasLayer`, so its anchors use the viewport. Closing removes it from its actual parent and restores the connection UI. BLE transport, parser and LAN code are unchanged.
+
+Extended `tests/test_calibration_tutorial.gd` to check both connection scenes at 1152×648 and 800×600, including resize, repeated opening, visible title/keyboard controls and subscription cleanup. The expanded suite reproduced **32 layout failures before the fix**, then passed **124 checks with 0 failures** afterward. Existing synthetic-input, keyboard and kitchen-handoff coverage runs in that same suite. `git diff --check` passed. The headless run still reported the environment's macOS certificate lookup diagnostic.
+
+Also launched the actual startup connection scene, opened setup through its button, visually confirmed the full calibration screen, and used Escape to return to connection setup. This verifies the same screen-opening method used by the BLE callback; a physical MUGIC connection/calibration was not performed.
+
+
 ## 2026-12-05 — Calibration and movement onboarding
 
 ### Behavior and scope
