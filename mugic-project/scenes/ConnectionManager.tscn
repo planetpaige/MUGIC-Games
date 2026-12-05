@@ -1,0 +1,189 @@
+[gd_scene format=3 uid="uid://dyyhq3n5oqvem"]
+
+[ext_resource type="Script" uid="uid://cubv56c7ipqyy" path="res://scripts/ConnectionManager.gd" id="1_mdcsw"]
+[ext_resource type="Script" uid="uid://dclawhyet62s6" path="res://scripts/MugicParser.gd" id="2_tlba6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ggstg"]
+size = Vector2(215.75, 154.75)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wjc04"]
+size = Vector2(245, 155)
+
+[node name="ConnectionManager" type="Node2D" unique_id=1604942067]
+script = ExtResource("1_mdcsw")
+
+[node name="MugicParser" type="Node" parent="." unique_id=613752989]
+script = ExtResource("2_tlba6")
+metadata/_custom_type_script = "uid://dclawhyet62s6"
+
+[node name="ControllerConnectionUI" type="Control" parent="." unique_id=625712764]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="BLEScanButton" type="Button" parent="ControllerConnectionUI" unique_id=1260981943]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 302.0
+offset_right = 454.0
+offset_bottom = 428.71448
+text = "SCAN FOR DEVICE"
+
+[node name="DeviceNameEntry" type="TextEdit" parent="ControllerConnectionUI" unique_id=197060319]
+layout_mode = 0
+offset_left = 213.0
+offset_top = 227.0
+offset_right = 501.0
+offset_bottom = 278.0
+placeholder_text = "Name of MUGIC device: "
+
+[node name="FoundDevicesList" type="RichTextLabel" parent="ControllerConnectionUI" unique_id=673142587]
+layout_mode = 0
+offset_left = 693.0
+offset_top = 216.0
+offset_right = 861.0
+offset_bottom = 412.0
+text = "Found devices:
+"
+
+[node name="DisconnectButton" type="Button" parent="ControllerConnectionUI" unique_id=689592253]
+layout_mode = 0
+offset_left = 298.0
+offset_top = 444.0
+offset_right = 392.0
+offset_bottom = 503.0
+disabled = true
+text = "Disconnect"
+
+[node name="PlayButton" type="Button" parent="ControllerConnectionUI" unique_id=393603661]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -205.0
+offset_top = -135.0
+offset_right = -63.0
+offset_bottom = -37.0
+grow_horizontal = 0
+grow_vertical = 0
+disabled = true
+text = "Play"
+
+[node name="MovementTestScene" type="Button" parent="ControllerConnectionUI" unique_id=350713225]
+layout_mode = 0
+offset_left = 929.0
+offset_top = 449.0
+offset_right = 1107.0
+offset_bottom = 480.0
+text = "Movement Test Scene"
+
+[node name="KitchenTest" type="Button" parent="ControllerConnectionUI" unique_id=1580585673]
+layout_mode = 0
+offset_left = 693.0
+offset_top = 449.0
+offset_right = 913.0
+offset_bottom = 480.0
+tooltip_text = "Hold MUGIC neutral before opening. Keyboard works without a device."
+focus_mode = 0
+text = "Kitchen Movement Test"
+
+[node name="CalibrationTutorialButton" type="Button" parent="ControllerConnectionUI"]
+layout_mode = 0
+offset_left = 693.0
+offset_top = 140.0
+offset_right = 1107.0
+offset_bottom = 188.0
+text = "Controller setup & practice"
+tooltip_text = "Calibrate your MUGIC or practice with the keyboard."
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1218079504]
+
+[node name="MultiplayerMenu" type="PanelContainer" parent="CanvasLayer" unique_id=2144301227]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 304.0
+offset_top = 196.5
+offset_right = -304.0
+offset_bottom = -196.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/MultiplayerMenu" unique_id=221062246]
+layout_mode = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 50
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/MultiplayerMenu/MarginContainer" unique_id=464420386]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Label" type="Label" parent="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer" unique_id=1478654956]
+layout_mode = 2
+text = "Multiplayer Menu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HostButton" type="Button" parent="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer" unique_id=1282727072]
+layout_mode = 2
+text = "Host"
+
+[node name="JoinButton" type="Button" parent="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer" unique_id=1411610437]
+layout_mode = 2
+text = "Join"
+
+[node name="RoomEntry" type="LineEdit" parent="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer" unique_id=1079343424]
+layout_mode = 2
+placeholder_text = "Enter the room to join here..."
+alignment = 1
+
+[node name="PreviewUI" type="Control" parent="." unique_id=587318180]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="PreviewUI" unique_id=841622849]
+layout_mode = 0
+offset_left = 486.0
+offset_top = 209.0
+offset_right = 671.0
+offset_bottom = 232.0
+text = "welcome to the preview"
+
+[node name="Area1" type="Area2D" parent="PreviewUI" unique_id=253725178]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PreviewUI/Area1" unique_id=487682191]
+position = Vector2(111, 79)
+shape = SubResource("RectangleShape2D_ggstg")
+
+[node name="Area2" type="Area2D" parent="PreviewUI" unique_id=1077764722]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PreviewUI/Area2" unique_id=988061820]
+position = Vector2(350, 77)
+shape = SubResource("RectangleShape2D_wjc04")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=993493285]
+_spawnable_scenes = PackedStringArray("uid://brkfugg2vvrg")
+spawn_path = NodePath("../PreviewUI")
+
+[connection signal="pressed" from="ControllerConnectionUI/BLEScanButton" to="." method="_on_enter_device_name"]
+[connection signal="pressed" from="ControllerConnectionUI/DisconnectButton" to="." method="disconnect_controller"]
+[connection signal="pressed" from="ControllerConnectionUI/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="ControllerConnectionUI/MovementTestScene" to="." method="_on_movement_test_scene_pressed"]
+[connection signal="pressed" from="ControllerConnectionUI/KitchenTest" to="." method="_on_kitchen_test_pressed"]
+[connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/HostButton" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
+[connection signal="area_entered" from="PreviewUI/Area1" to="." method="_on_area_1_area_entered"]
+[connection signal="area_entered" from="PreviewUI/Area2" to="." method="_on_area_2_area_entered"]
+
+[connection signal="pressed" from="ControllerConnectionUI/CalibrationTutorialButton" to="." method="open_calibration_tutorial"]

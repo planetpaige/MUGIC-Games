@@ -1,5 +1,52 @@
 # Sprint #2 progress log
 
+## 2026-12-05 — Calibration and movement onboarding
+
+### Behavior and scope
+
+Added a local setup scene after device connection (while the connection screen is visible), also reachable through **Controller setup & practice** in both connection scenes. It checks for a live stream, asks the player to hold a comfortable resting pose, calls the existing parser calibration, and teaches basic movement before entering the kitchen. The ten steps cover forward/back, left/right, turning, Walk/Look switching, looking up/down and an egg-cracking flick. This introduces the existing movement prototype; it does not settle final station navigation or implement the complete recipe tutorial.
+
+Practice uses `MugicPlayerInput.gd` and `EggCrackingMovement.gd`. Players get text prompts, a live movement marker, progress, success feedback, retry, skip-practice after calibration, recenter/restart and Back. Keyboard practice is explicit and does not mark a device calibrated. It enters a keyboard-only kitchen even if BLE packets arrive.
+
+A stable hold defaults to 1.5 seconds, at least ten samples, a 3-degree maximum orientation deviation from the hold anchor, and an acceleration-vector tolerance of 0.5 in the existing parser's sensor units. Practice accepts the requested normalized direction at 0.35 for 0.25 seconds. These values are provisional hardware-tuning defaults, not validated accessibility settings. The egg exercise uses one flick, matching the current standalone egg and Joy's scene overrides; the reusable egg script still defaults to two flicks.
+
+The kitchen inherits the calibrated reference and inversion choices. Guided setup disables periodic automatic recentering so sustained movement keeps its reference. The older **Kitchen Movement Test** shortcut keeps its configurable automatic-recenter behavior and three-second default. C remains an explicit kitchen recenter. Data loss during setup clears readiness and requests calibration again; a disconnect before deferred Continue prevents the handoff. Calibration/preferences are not saved across application launches.
+
+### Files and integration
+
+- Added `scenes/CalibrationTutorial.tscn`, `scripts/CalibrationTutorial.gd` (and UID), and `tests/test_calibration_tutorial.gd`.
+- Updated `scripts/ConnectionManager.gd` and both connection scenes to open, close and route input through setup while retaining the existing BLE owner. The pre-existing untracked `scenes/ConnectionManager.tscn` was preserved and received the same setup button as the tracked startup scene.
+- Extended `scripts/MugicPlayerInput.gd` with explicit neutral-reference and local calibration-profile transfer methods; existing mapping defaults remain intact.
+- Updated `scripts/Kitchen.gd` and `scenes/Kitchen.tscn` with explicit keyboard-only routing/status.
+- Revised the implementation specification, README and current-task scope to reflect existing kitchen movement, egg/mixing/timing prototypes, the new onboarding flow and outstanding recipe integration.
+- `MugicParser.gd`, BLE transport, `NetworkManager.gd`, `main.gd`, and LAN host/join/waiting-room code were not changed. The pre-existing egg-animation resource edit was left intact.
+
+The teammate owns LAN connection setup. The reusable scene exposes `calibration_requested`, `completed(profile)` and `back_requested`, accepts parsed dictionaries through `apply_motion(data)`, and invalidates device readiness through `clear_motion()`. The current connection owner sends completion into the local kitchen. Later LAN integration should consume that result as local input readiness, return to the lobby, and let the host gate shared start on both peers' connection/readiness/role state. Neutral pose and calibration settings stay local; no readiness RPC or shared game start is implemented here. The exact profile/callback contract is documented in section 9 of the specification.
+
+### Checks actually performed
+
+- Godot 4.7.2 headless onboarding suite: **88 checks, 0 failures**. Uses the real parser and startup scene with BLE initialization disabled. Covers stable/moving/malformed/stale input, all device lessons, neutral-reference preservation, inversion transfer, wrong-direction rejection, readiness loss, disconnect during deferred handoff, one completion, three complete keyboard runs, input-source switching and scene subscription cleanup.
+- Existing movement suite: **134 checks, 0 failures**.
+- Existing kitchen movement suite: **78 checks, 0 failures**.
+- Existing timing suite using its documented `--fixed-fps 60` option: **47 checks, 0 failures**. Initial runs without that option failed the frame-count-based animation landing check; no timing/gameplay code was changed.
+- `git diff --check` passed.
+- Opened the standalone tutorial in a visible Godot window, inspected the calibration and keyboard-practice layout, and completed the first keyboard lesson with W. This was not a full manual walkthrough or hardware test.
+- The first editor import reached completion but could not save editor settings under the sandbox; the elevated retry was interrupted. Runtime suites loaded the scenes/scripts directly. Headless runs reported the environment's macOS system-certificate lookup diagnostic. The initial editor import also reported the existing GDBLE hot-reload limitation. These are not reported as a clean editor/export validation.
+
+Reproduce local suites from the repository root (replace `Godot` with the installed executable):
+
+```sh
+Godot --headless --path mugic-project --script res://tests/test_calibration_tutorial.gd
+Godot --headless --path mugic-project --script res://tests/test_movement.gd
+Godot --headless --path mugic-project --script res://tests/test_kitchen_movement.gd
+Godot --headless --path mugic-project --fixed-fps 60 --script res://tests/test_timing.gd
+```
+
+### Remaining verification
+
+Physical MUGIC/BLE, two-computer LAN integration and exported platform builds were not tested. Hardware retest should confirm the steady-hold tolerances, comfortable directions/inversions, flick detection, no unintended movement on entering the kitchen, continuous BLE after Back/reopen, and readiness invalidation/recalibration after device loss. Recipe-specific gesture teaching, persistent profiles and the complete ingredient-to-results flow remain future work.
+
+
 ## 2026-11-19 — Plain-language descriptions of lemonfish3's commits
 
 Reviewed the locally available Git history through `39d5e51`. This account has eight commits in the main branch history, covering October 30 through November 17, plus two November 5 recovery snapshots reachable through local references. Dates below use America/Los_Angeles time. These descriptions explain the changes recorded in each commit and give the team a readable account of the work leading into the first playable cooking loop.

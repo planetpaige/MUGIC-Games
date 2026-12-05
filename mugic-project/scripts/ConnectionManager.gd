@@ -97,6 +97,9 @@ func _on_connected():
 		# Discover services
 		target_device.discover_services()
 		play_button.disabled = false
+		# Setup can wait for the first notification; connection alone is not calibration.
+		if connection_ui.visible:
+			open_calibration_tutorial()
 
 func _on_disconnected():
 	# what to do when a device disconnects
@@ -106,6 +109,8 @@ func _on_disconnected():
 	target_device = null
 	if is_instance_valid(kitchen_test):
 		kitchen_test.clear_motion()
+	if is_instance_valid(calibration_tutorial):
+		calibration_tutorial.clear_motion()
 
 # claude functions for parsing OSC
 func read_str(buf: PackedByteArray, off: int) -> Array:
@@ -188,14 +193,51 @@ func add_player(peer_id):
 # Link to Movement Test Scene
 const MOVEMENT_TEST = preload("res://scenes/Joy's Testing.tscn")
 const KITCHEN_TEST = preload("res://scenes/Kitchen.tscn")
+const CALIBRATION_TUTORIAL = preload("res://scenes/CalibrationTutorial.tscn")
 
 var movement_test: Node3D
 var kitchen_test: Node3D
+var calibration_tutorial: Control
+
+
+func open_calibration_tutorial() -> void:
+	if is_instance_valid(calibration_tutorial) or is_instance_valid(kitchen_test) or is_instance_valid(movement_test):
+		return
+	calibration_tutorial = CALIBRATION_TUTORIAL.instantiate()
+	calibration_tutorial.parser_resets_reference = true
+	calibration_tutorial.calibration_requested.connect(mugic.calibrate)
+	calibration_tutorial.completed.connect(_finish_calibration_tutorial, CONNECT_DEFERRED)
+	calibration_tutorial.back_requested.connect(_close_calibration_tutorial, CONNECT_DEFERRED)
+	add_child(calibration_tutorial)
+	motion_updated.connect(Callable(calibration_tutorial, "apply_motion"))
+	connection_ui.hide()
+	multiplayer_menu.hide()
+	preview_ui.hide()
+
+
+func _close_calibration_tutorial() -> void:
+	if not is_instance_valid(calibration_tutorial):
+		return
+	motion_updated.disconnect(Callable(calibration_tutorial, "apply_motion"))
+	remove_child(calibration_tutorial)
+	calibration_tutorial.queue_free()
+	calibration_tutorial = null
+	connection_ui.show()
+
+
+func _finish_calibration_tutorial(profile: Dictionary) -> void:
+	if not is_instance_valid(calibration_tutorial):
+		return
+	# A disconnect can arrive before this deferred handoff is processed.
+	if profile.get("calibrated", false) and not calibration_tutorial.calibrated:
+		return
+	_close_calibration_tutorial()
+	_open_kitchen(profile)
 
 
 func _on_movement_test_scene_pressed() -> void:
 	# Prevent opening multiple copies.
-	if is_instance_valid(movement_test) or is_instance_valid(kitchen_test):
+	if is_instance_valid(movement_test) or is_instance_valid(kitchen_test) or is_instance_valid(calibration_tutorial):
 		return
 
 	# Hold the device in its neutral pose before pressing.
@@ -215,10 +257,20 @@ func _on_movement_test_scene_pressed() -> void:
 
 
 func _on_kitchen_test_pressed() -> void:
-	if is_instance_valid(kitchen_test) or is_instance_valid(movement_test):
+	if is_instance_valid(kitchen_test) or is_instance_valid(movement_test) or is_instance_valid(calibration_tutorial):
 		return
 	mugic.calibrate()
+	_open_kitchen()
+
+
+func _open_kitchen(profile: Dictionary = {}) -> void:
 	kitchen_test = KITCHEN_TEST.instantiate()
+	if not profile.is_empty():
+		kitchen_test.keyboard_only = profile.get("keyboard_mode", false)
+		if profile.get("calibrated", false):
+			kitchen_test.get_node("KitchenPlayer/MugicInput").use_calibration_profile(profile)
+		else:
+			kitchen_test.get_node("KitchenPlayer/MugicInput").auto_recalibration_seconds = 0.0
 	kitchen_test.back_requested.connect(_close_kitchen_test, CONNECT_DEFERRED)
 	add_child(kitchen_test)
 	motion_updated.connect(Callable(kitchen_test, "apply_motion"))

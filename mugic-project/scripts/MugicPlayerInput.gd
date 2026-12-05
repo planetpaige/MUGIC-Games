@@ -84,6 +84,40 @@ func recenter() -> void:
 		apply_motion({"pitch": _raw_angles.x, "yaw": _raw_angles.y, "roll": _raw_angles.z})
 
 
+func reset_reference() -> void:
+	# The parser may have changed its zero. Wait for a fresh packet in that frame.
+	disconnect_motion()
+	_needs_calibration = true
+	angles = Vector3.ZERO
+
+
+func calibration_profile() -> Dictionary:
+	return {
+		"neutral": _neutral,
+		"dead_zone_degrees": dead_zone_degrees,
+		"full_speed_degrees": full_speed_degrees,
+		"invert_pitch": invert_pitch, "invert_roll": invert_roll, "invert_yaw": invert_yaw,
+		"auto_recalibration_seconds": auto_recalibration_seconds,
+	}
+
+
+func use_calibration_profile(profile: Dictionary) -> void:
+	# Keep the setup reference across scene changes, but require neutral to rearm.
+	set_neutral_pose(profile["neutral"])
+	dead_zone_degrees = profile["dead_zone_degrees"]
+	full_speed_degrees = profile["full_speed_degrees"]
+	invert_pitch = profile["invert_pitch"]
+	invert_roll = profile["invert_roll"]
+	invert_yaw = profile["invert_yaw"]
+	auto_recalibration_seconds = profile["auto_recalibration_seconds"]
+
+
+func set_neutral_pose(pose: Vector3) -> void:
+	reset_reference()
+	_neutral = pose
+	_needs_calibration = false
+
+
 func toggle_mode() -> void:
 	look_mode = not look_mode
 	stop()

@@ -3,6 +3,8 @@ extends Node3D
 
 signal back_requested
 
+var keyboard_only := false
+
 @onready var motion_input = $KitchenPlayer/MugicInput
 
 
@@ -34,7 +36,8 @@ func _update_ui() -> void:
 	%WalkMode.visible = not motion_input.look_mode
 	%LookMode.visible = motion_input.look_mode
 	var waiting: bool = motion_input.sample_age > motion_input.packet_timeout_seconds
-	%WaitingStatus.visible = waiting
+	%WaitingStatus.visible = waiting and not keyboard_only
+	%KeyboardStatus.visible = keyboard_only
 	%LiveStatus.visible = not waiting and motion_input.armed
 	%NeutralStatus.visible = not waiting and not motion_input.armed
 	%PitchValue.text = "%.1f" % motion_input.angles.x
@@ -68,7 +71,8 @@ func _on_recalibration_interval_changed(seconds: float) -> void:
 
 
 func apply_motion(data: Dictionary) -> void:
-	$KitchenPlayer.apply_motion(data)
+	if not keyboard_only:
+		$KitchenPlayer.apply_motion(data)
 
 
 func clear_motion() -> void:

@@ -1,6 +1,6 @@
 # MUGIC Cooking Game — Coding Agent Implementation Specification
 
-Updated: 2026-11-10
+Updated: 2026-12-05
 
 ## 1. Purpose and source precedence
 
@@ -14,16 +14,24 @@ Sources:
 
 The latest explicit user instruction controls scope. Use the simplified prototype architecture below instead of the earlier proposal for many separate managers. The GDD supplies the long-term design; features marked later or unresolved must not silently enter the current milestone.
 
-**Default starting milestone: M0, one repeatable cooking interaction.** Implement later milestones only when assigned. Preserve existing working code and adapt these proposed names to repository conventions.
+**Current assignment: local calibration and movement onboarding, plus documentation reconciliation.** See `docs/CURRENT_TASK.md` for scope and verification. M0 remains the original minimum milestone; do not restart implemented features or implement later milestones wholesale. Preserve existing working code and adapt proposed names to repository conventions.
 
-## 2. Reported progress and mandatory repository inspection
+## 2. Current implementation and mandatory repository inspection
 
-Reported, not independently verified:
+Repository inspection on 2026-12-05 found the following. “Implemented” describes local code and scene behavior, not physical-device, LAN, or exported-build acceptance.
 
-- A MUGIC device connects to Godot.
-- A data parser exists.
-- Multiplayer connection work is in progress.
-- The team wants primitive geometry and placeholder UI before art production.
+| Area | Existing implementation | Remaining work |
+| --- | --- | --- |
+| Engine / entry point | Godot 4.7 project; installed checker 4.7.2. Main scene UID resolves to `scenes/TestConnectionManager.tscn`. No Autoloads are configured. | Integrate the final menu/session flow deliberately; `Main.tscn` is a separate LAN/menu development scene. |
+| BLE and parser | `scripts/ConnectionManager.gd` owns the adapter and `MugicParser`; `motion_updated(data)` forwards degree-based pitch/yaw/roll, acceleration, energy and flick information. Child test scenes preserve that owner. | Retest real BLE through onboarding and gameplay transitions. Do not replace the working parser or transport. |
+| Calibration / onboarding | `CalibrationTutorial.tscn` checks live data and a steady resting pose, teaches ten basic input steps, supports repeat/skip/recenter and keyboard practice, and hands local settings into the kitchen. Opens on device connection or the setup button. | Hardware tuning and later LAN readiness integration; no saved player profile or tutorial-history persistence. |
+| Kitchen movement | `Kitchen.tscn`, `KitchenPlayer.gd`, and `MugicPlayerInput.gd`: 3D walking/collision, yaw turning, separate Look mode, axis inversion, stale-input stop, recenter and reset. WASD/arrows provide keyboard testing. | Ingredient/station gameplay and final navigation design. Existing free movement is a prototype, not proof of a complete recipe loop. |
+| Egg cracking | Reusable `EggCrackingMovement.gd` with sequence window, cooldown, neutral rearming and one completion per reset. Standalone egg scene and Joy's test exist. | Integrate with ingredient state and the recipe. Scripts default to two flicks; current egg/test scenes and onboarding use one. |
+| Mixing | `MixingMovement.gd` counts alternating yaw/roll strokes with wrap handling; scene progress and restart exist. | Recipe integration and hardware mapping decision. Current Joy's scene uses yaw; yaw versus roll remains configurable. |
+| Timing / flipping | `Timing.gd` and `FlippingMovement.gd`: pitch-stroke or Space input, moving target window, success/miss feedback, pancake animation and restart. | Connect outcomes to recipe progression and attempts; the standalone prototype is not a full pancake recipe. |
+| Kitchen assets | Existing kitchen layout and reusable imported prop scenes. | Reuse these assets; new onboarding UI remains simple. |
+| LAN / lobby | `NetworkManager.gd`, `main.gd`, host/join/waiting-room screens contain ENet and UDP discovery/room-code work. | **Teammate-owned LAN connection setup is in progress.** This task does not change transport, discovery, room UI or RPC ownership, or claim multiplayer gameplay is complete. |
+| Recipe session | Proposed shared recipe/controller architecture below. | Pantry → fetch → carry/place → crack → cook → results/replay is not yet integrated. |
 
 Before editing:
 
@@ -34,13 +42,15 @@ Before editing:
 5. Map existing files to the responsibilities in this document. Prefer small changes over replacing a working subsystem.
 6. Record what was actually runnable and tested. Hardware checks require a real device; keyboard tests do not prove BLE functionality.
 
-No repository was supplied when this specification was written. The file inventory below is a target structure, not an implementation audit.
+The architecture and inventory below describe the target design. The table above records the actual implementation; proposed component names do not require new managers, renames or Autoloads.
 
 ## 3. Product intent
 
 A desktop-first cooking game in Godot/GDScript, targeting Windows and macOS. The intended presentation is first-person, with fixed views at kitchen stations and a 3D or 2.5D kitchen. MUGIC motion controls navigation and cooking interactions.
 
-Two interaction contexts:
+Player flow: connect device → local calibration → optional movement practice → kitchen. Keyboard practice bypasses sensor calibration explicitly. In the future multiplayer flow, local setup returns to lobby readiness; it must not independently start the shared game.
+
+Two gameplay interaction contexts, following the separate setup context:
 
 - **Navigation:** choose a station, collect ingredients, transport them, and place them at a station.
 - **Minigame:** lock the relevant station view and interpret motion as the current cooking action.
@@ -71,9 +81,20 @@ Exclude ingredient inventory, full recipe sequencing, multiple stations, role-sp
 
 ### M1 — Complete single-player tutorial prototype
 
-Goal: menu → pantry → collect egg → stove → place/crack egg → timing-based cooking → completion/results → replay.
+Goal: menu → connect/choose keyboard → calibration and optional movement practice → pantry → collect egg → stove → place/crack egg → timing-based cooking → completion/results → replay.
 
 Add reusable station and ingredient scenes, recipe state, a simple timer/score display, pause/disconnection handling, and the final tutorial cooking interaction. Use one shared kitchen with pantry, stove, and trash instances.
+
+### Local onboarding — current increment before the recipe loop
+
+- Use `CalibrationTutorial.tscn` under the existing connection owner; do not open another Bluetooth adapter.
+- Require fresh finite orientation and acceleration samples. Capture neutral after a stable 1.5-second hold and at least ten samples; movement or a packet gap restarts the hold.
+- Teach forward/back, left/right, turning, Walk/Look switching, looking up/down, and one egg-cracking flick. Teach mixing/flipping and other recipe-specific gestures at their activities later.
+- Use the same `MugicPlayerInput` and `EggCrackingMovement` as gameplay. Require neutral between steps, and never let setup actions advance recipe state.
+- Allow repeat, recalibrate, Back and skip-practice after calibration. Keyboard practice is available without a device and must not report calibrated hardware.
+- Preserve neutral and axis inversions on the kitchen handoff, start in Walk mode, and wait for neutral before accepting movement. Guided setup disables automatic recentering; the existing diagnostic kitchen shortcut retains its adjustable three-second default.
+- No score or countdown runs during setup. Suggested onboarding duration is 30–60 seconds, not a timeout or validated usability result.
+- Calibration is local and session-only. Device loss revokes setup readiness; returned data must be calibrated again. Calibration does not imply LAN connectivity or remote readiness.
 
 ### M2 — Shared multiplayer tutorial
 
@@ -89,10 +110,11 @@ Add pancakes, sushi, progress/repetition/balance minigames, floor threats, and e
 
 | Component | Location / lifetime | Owns | Must not own |
 | --- | --- | --- | --- |
-| `Main.gd` | Main scene / app lifetime | Screen transitions and simple UI routing | Recipe progress or cooking rules |
-| `BLEManager` | Persistent Autoload | Device connection, existing adapter/parser, connection events | Game rules or scene-specific HUD references |
-| `NetworkManager` | Persistent Autoload when networking is integrated | Host/join, peers, action/state transport | Independent copies of recipe/scoring rules |
-| `InputRouter.gd` | GameSession | Motion/keyboard mapping, input context, gesture cooldown | BLE transport or authoritative outcomes |
+| `main.gd` | Main scene / app lifetime | Screen transitions and simple UI routing | Recipe progress or cooking rules |
+| Existing `ConnectionManager` / parser | Persistent parent of local screens | Device connection, existing adapter/parser, connection events | Game rules or scene-specific HUD references |
+| Existing `NetworkManager` | Child of `Main.tscn`; teammate-owned | Host/join, peers, action/state transport | Independent copies of recipe/scoring rules |
+| `CalibrationTutorial.gd` | Local setup screen | Calibration prompts, practice feedback and local completion profile | BLE transport, LAN start, recipe outcomes |
+| Existing input scripts; future `InputRouter.gd` if needed | Active local context | Motion/keyboard mapping, input context, gesture cooldown | BLE transport or authoritative outcomes |
 | `SessionController.gd` | GameSession | Recipe progress, ingredients, station, timer, score, pause reasons, active activities | Menu presentation |
 | `Station.gd` | Each station | Allowed interactions and local presentation | A second authoritative inventory |
 | `Ingredient.gd` | Each ingredient visual | ID/state presentation | Authoritative item ownership |
@@ -100,7 +122,7 @@ Add pancakes, sushi, progress/repetition/balance minigames, floor threats, and e
 | `HUD.gd` | Local view | Display state and emit UI requests | Direct mutation of score/recipe state |
 | Minigame script | Active activity | Mechanic progress and one result | Recipe advancement or final total score |
 
-For the prototype, `Main.gd` combines the proposed GameManager/UIManager responsibilities. `SessionController.gd` combines level, recipe, scoring, and pause coordination. Do not create separate managers merely to match the original naming list.
+For the target prototype, `main.gd` combines the proposed GameManager/UIManager responsibilities. `SessionController.gd` combines level, recipe, scoring, and pause coordination. Do not create separate managers merely to match the original naming list.
 
 Use signals for reporting events and explicit references for coordination. Avoid brittle absolute paths to another scene's private children. Keep static recipe/configuration data separate from mutable session progress.
 
@@ -111,7 +133,8 @@ The workbook's first-loop group represents M1, not a requirement to build all te
 | Scene | Root | Minimum contents | Stage |
 | --- | --- | --- | --- |
 | `Main.tscn` | Node | ScreenContainer, optional app CanvasLayer | M0 |
-| `BLEManager.tscn` | Node | Existing adapter and parser, if scene composition is needed | M0; reuse existing service if equivalent |
+| `TestConnectionManager.tscn` | Node2D | Current entry point, existing adapter/parser and local test routing | Existing; preserve lifetime |
+| `CalibrationTutorial.tscn` | Control | Stable-hold calibration, movement lessons, live feedback and keyboard option | Current local increment |
 | `MainMenu.tscn` | Control | Device name/connect/status, keyboard test mode, start/mode buttons | M0, expanded in M2 |
 | `GameSession.tscn` | Node | SessionController, InputRouter, kitchen/world content, PlayerViewSlot | M0 |
 | `Kitchen.tscn` | Node3D | Light, floor, station instances | M1; may be inline in M0 |
@@ -128,7 +151,7 @@ The workbook's first-loop group represents M1, not a requirement to build all te
 | `BalanceMinigame.tscn` | Node3D | Balance zone and continuous-outside timer | M3 |
 | `FloorThreat.tscn` | Node3D | Primitive threat, approach/deadline behavior | M3 |
 
-Connection UI lives in MainMenu. Pause, reconnect notice, and results are panels in HUD. Use the existing connection scene as a reusable child if that avoids unnecessary rework. Settings can remain a small dictionary or exported tuning values initially.
+The target menu will expose the existing connection UI; currently it lives in `TestConnectionManager.tscn`. Onboarding is a child screen under that owner. Pause, reconnect notice, and results belong in HUD when the full session is integrated. Use the existing connection scene as a reusable child if that avoids unnecessary rework. Settings can remain a small dictionary or exported tuning values initially.
 
 ### Shared scene composition
 
@@ -136,6 +159,8 @@ Connection UI lives in MainMenu. Pause, reconnect notice, and results are panels
 flowchart TD
     Main["Main"] --> Screen["ScreenContainer"]
     Screen --> Menu["Menu or lobby"]
+    Screen --> Setup["Local calibration and practice"]
+    Setup --> Ready["Local ready result"]
     Screen --> Session["GameSession"]
     Session --> Controller["SessionController"]
     Session --> Input["InputRouter"]
@@ -157,7 +182,7 @@ These are proposed contracts. Adapt names/types to the existing project, then do
 
 Input produces semantic actions such as `navigate_station`, `pick_up`, `place_item`, `crack_egg`, `cook_action`, and `pause_request`. The minigame must not subscribe directly to raw BLE packets.
 
-Keep separate input contexts: MENU, NAVIGATION, MINIGAME, and PAUSED. A gesture must not both switch stations and perform a cooking action. Clear cooldown/gesture history appropriately when restarting or recalibrating to avoid stale input triggering the next task.
+Keep separate input contexts: MENU, CALIBRATION/PRACTICE, NAVIGATION, MINIGAME, and PAUSED. A gesture must not both switch stations and perform a cooking action. Clear cooldown/gesture history appropriately when restarting or recalibrating to avoid stale input triggering the next task.
 
 Use the existing parser's actual units and coordinate conventions. Thresholds, dead zones, handedness/inversion, and cooldowns should be configurable rather than scattered magic numbers. Only implement the settings UI required for the assigned milestone.
 
@@ -244,12 +269,22 @@ For pancakes, one successful pancake completes the relevant requirement. The dra
 - Exact initial score, decay rate, bonuses, penalties and thresholds are unresolved. Keep values configurable and clearly label any temporary tuning defaults. M0 needs no scoring.
 - A hard recipe time limit is a possible difficulty option, not a settled default.
 - A failed minigame may retry or consume attempts. Do not assume every failure ends the entire session.
-- Intended feedback includes a motion demonstration before play and a smaller persistent hint afterward. Use text instructions in the prototype. Whether demonstration time pauses scoring and whether demonstrations are remembered per save are unresolved.
+- Onboarding uses text instructions, a live movement marker, progress and immediate success feedback. It runs before gameplay scoring. Introduce recipe-specific movements at the relevant activity with a persistent hint afterward; future timed recipe demonstrations should pause the recipe clock. Remembering demonstrations per save remains deferred.
 - Future accessibility ideas include sensitivity/dead-zone tuning, jolt cooldown, gesture inversion/rebinding, handedness, tooltips/narration and high contrast. Implement individually when requested.
 
 ## 9. Multiplayer and pause requirements
 
-Preserve the existing networking library/transport unless it cannot meet the assigned task. The GDD mentions room codes, but the prototype workbook allows the existing address-based join flow. Do not build matchmaking, a relay service, or code allocation just to imitate the lobby sketch.
+**Ownership: a teammate is implementing multiplayer LAN connection setup.** Preserve their `NetworkManager.gd`, `main.gd`, `LobbyConnectScreen`, `JoinRoomScreen`, and `WaitingRoom` work. The current code already includes room codes and UDP discovery with ENet; reuse it when integrating. Do not add a second LAN path or make unrelated changes to the older connection screen's host/join prototype.
+
+Local onboarding integration contract:
+
+- Parent forwards the existing `motion_updated(data)` signal to `CalibrationTutorial.apply_motion(data)` once, sets `parser_resets_reference = true`, and handles `calibration_requested` synchronously with `MugicParser.calibrate()`. That flag declares the callback resets the parser frame to zero; standalone users leave it false to use the captured local angle reference.
+- `completed(profile)` fires once after explicit Continue. The dictionary contains `keyboard_mode`, `calibrated`, local `neutral: Vector3`, dead zone/full-speed values, axis inversions and auto-recenter interval. It is local configuration, not a network payload. Current wiring opens the local kitchen.
+- The teammate's future lobby integration should consume completion as **local input readiness**, then return to the lobby. It should publish only the needed readiness/input-mode state using the existing network layer. A keyboard test must never appear as a calibrated MUGIC.
+- `back_requested` cancels setup; `clear_motion()` invalidates device calibration on disconnect. Unsubscribe when replacing/freeing the screen. Clear the future lobby's readiness on cancellation, device loss or changing input source.
+- LAN-connected, input-ready and role-selected are separate conditions. The host starts only after both players meet the required conditions. Local setup does not need to wait for the teammate's transport work to be testable.
+
+This readiness exchange and two-computer start gate are **not implemented by the local onboarding increment**.
 
 M2 requirements:
 
@@ -266,7 +301,18 @@ Network processing, BLE status/reconnection, and pause UI must remain responsive
 
 Use Escape for prototype pause. The GDD's shake-to-pause gesture and compensation for time spent shaking are deferred because they may conflict with jolt-based cooking and require tuning.
 
-## 10. Proposed two-week sprint backlog
+## 10. Current priorities and original sprint estimate
+
+| Priority | Next deliverable | Ownership / scope |
+| --- | --- | --- |
+| 1 | Hardware-check calibration, movement directions, flick comfort and setup-to-kitchen continuity | Local onboarding; synthetic tests do not prove BLE |
+| 2 | Finish LAN create/join/discovery and connection settings | Teammate; coordinate before touching their implementation |
+| 3 | Connect local input readiness to lobby state and the host start gate | Joint integration after LAN interfaces are stable |
+| 4 | Complete the single-player ingredient/recipe loop using existing interactions | Future assigned gameplay increment |
+
+### Original M0 planning estimate
+
+The following is the historical 2026-11-10 plan, not a fresh estimate or a list of wholly unimplemented features.
 
 Capacity assumption: 5–10 total team hours. Estimates are planning allowances, not guarantees; inspect the repository before committing.
 
@@ -298,6 +344,19 @@ Capacity assumption: 5–10 total team hours. Estimates are planning allowances,
 - [ ] Three consecutive start/complete/restart cycles succeed.
 - [ ] Actual hardware tests and unavailable tests are distinguished in the handoff.
 
+### Local calibration and onboarding
+
+- [x] Fresh synthetic parser data and a stable hold are required before device practice.
+- [x] All ten input lessons pass with simulated device input; keyboard practice completes three full runs.
+- [x] Skip affects practice only; keyboard completion never claims device calibration.
+- [x] Recenter/data loss clear setup progress; disconnect before deferred Continue cancels the handoff.
+- [x] Calibration and inversions transfer into the kitchen; held tilt waits for neutral.
+- [x] Repeated setup/kitchen/back transitions retain exactly one active motion receiver.
+- [ ] Physical MUGIC calibration/directions/comfort and live BLE scene transitions are verified.
+- [ ] Two computers exchange local readiness and gate the shared start (teammate integration).
+
+These checked items reflect automated local tests, not hardware or multiplayer acceptance. See `SPRINT_2_PROGRESS.md` for results and limits.
+
 ### M1 additions
 
 - [ ] Pantry → egg → stove → crack → cook → results works end to end.
@@ -328,10 +387,12 @@ Use small logic tests for gesture cooldown, timing boundaries, recipe transition
 | Exact motion units and orientation? | Inspect the existing parser and verify with hardware before tuning. |
 | Final timing and score parameters? | Expose temporary tuning values; record them as defaults rather than approved design. |
 | Room code or address-based join? | Reuse the implemented join mechanism. |
-| Full 3D movement or station switches? | Use fixed station camera switches for the prototype. |
+| Full 3D movement or station switches? | Preserve and teach the existing free-movement kitchen prototype. Final station navigation is still a design decision; do not remove working locomotion to match the earlier fixed-view proposal. |
 | Motion pause conflicts with jolts? | Use Escape; defer motion pause. |
 | Balance failure and floor-threat coupling? | Keep deferred until the team confirms the shared-failure rules. |
-| Do demonstrations consume time? | M0 uses a static hint; decide before implementing timed demonstrations. |
+| Do demonstrations consume time? | Setup has no gameplay timer. Future recipe demonstrations should pause the recipe clock. |
+| Automatic recentering? | Guided setup/kitchen uses explicit recentering; diagnostic shortcut retains the existing configurable interval. No automatic sensitivity learning yet. |
+| Remember calibration across sessions? | Session-only; recalibrate after reconnect. Saved preferences/tutorial history are deferred. |
 | Who controls placement/cracking in multiplayer? | Follow Scout transport / Chef cooking split; confirm ambiguous actions before M2 integration. |
 | Mac BLE export configuration? | Inspect existing plugin/export setup and test an exported build; do not assume an editor-only fix covers distribution. |
 
