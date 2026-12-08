@@ -11,8 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_4.tscn" id="9_8vo35"]
 [ext_resource type="PackedScene" path="res://scenes/props/Sink.tscn" id="10_5n0yj"]
 [ext_resource type="PackedScene" path="res://scenes/props/Range Hoods.tscn" id="11_p2cec"]
-[ext_resource type="PackedScene" path="res://scenes/KitchenPlayer.tscn" id="12_player"]
-[ext_resource type="Script" path="res://scripts/Kitchen.gd" id="13_kitchen"]
+[ext_resource type="PackedScene" path="res://scenes/kitchen/KitchenPlayer.tscn" id="12_player"]
+[ext_resource type="Script" uid="uid://dwh8sbwt5l3bs" path="res://scripts/Kitchen.gd" id="13_kitchen"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3te3t"]
 albedo_color = Color(0.31172743, 0.28239655, 0.25673208, 1)
@@ -38,8 +38,8 @@ mesh = SubResource("PlaneMesh_ywndi")
 transform = Transform3D(1, 0, 0, 0, 0.996003, 0.08931944, 0, -0.08931944, 0.996003, 0, 4.6080575, 6.930225)
 light_energy = 1.789
 
-[node name="KitchenPlayer" parent="." instance=ExtResource("12_player")]
-position = Vector3(-1.8, 0.1, 2)
+[node name="KitchenPlayer" parent="." unique_id=1827481580 instance=ExtResource("12_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.1, 2)
 
 [node name="Walls" type="Node3D" parent="." unique_id=126076544]
 
@@ -93,9 +93,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10010648, 0, 0)
 [node name="Range Hoods" parent="Props" unique_id=1958595450 instance=ExtResource("11_p2cec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.319569, 1.8457775, 0)
 
-[node name="Controls" type="CanvasLayer" parent="."]
+[node name="Controls" type="CanvasLayer" parent="." unique_id=2137518988]
 
-[node name="HUD" type="Control" parent="Controls"]
+[node name="HUD" type="Control" parent="Controls" unique_id=293811788]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -104,189 +104,190 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Controls/HUD"]
+[node name="Panel" type="PanelContainer" parent="Controls/HUD" unique_id=1944191953]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 660.0
 
-[node name="VBox" type="VBoxContainer" parent="Controls/HUD/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Controls/HUD/Panel" unique_id=672625673]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Status" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Status" type="HBoxContainer" parent="Controls/HUD/Panel/VBox" unique_id=470408622]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WalkMode" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="WalkMode" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=1119495876]
 unique_name_in_owner = true
 layout_mode = 2
 text = "WALK"
 
-[node name="LookMode" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="LookMode" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=123214393]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "LOOK"
 
-[node name="KeyboardStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="KeyboardStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=535226164]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Keyboard practice"
 
-[node name="LiveStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="LiveStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=655599586]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Live"
 
-[node name="NeutralStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="NeutralStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=806409306]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Return MUGIC to neutral"
 
-[node name="WaitingStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status"]
+[node name="WaitingStatus" type="Label" parent="Controls/HUD/Panel/VBox/Status" unique_id=602589156]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Waiting for MUGIC — keyboard available"
 
-[node name="Angles" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Angles" type="HBoxContainer" parent="Controls/HUD/Panel/VBox" unique_id=650760412]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PitchLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="PitchLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=355668052]
 layout_mode = 2
 text = "Pitch"
 
-[node name="PitchValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="PitchValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=1171296209]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0.0"
 
-[node name="PitchUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="PitchUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=1457665530]
 layout_mode = 2
 text = "°"
 
-[node name="RollLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="RollLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=839851236]
 layout_mode = 2
 text = "Roll"
 
-[node name="RollValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="RollValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=294687841]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0.0"
 
-[node name="RollUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="RollUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=783883673]
 layout_mode = 2
 text = "°"
 
-[node name="YawLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="YawLabel" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=531690714]
 layout_mode = 2
 text = "Yaw"
 
-[node name="YawValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="YawValue" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=1600695539]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0.0"
 
-[node name="YawUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles"]
+[node name="YawUnit" type="Label" parent="Controls/HUD/Panel/VBox/Angles" unique_id=1332466731]
 layout_mode = 2
 text = "°"
 
-[node name="Hint" type="Label" parent="Controls/HUD/Panel/VBox"]
+[node name="Hint" type="Label" parent="Controls/HUD/Panel/VBox" unique_id=2132155673]
 layout_mode = 2
 text = "Walk — pitch forward/back, roll sideways, yaw to turn
 Look — pitch up/down, yaw to turn; return to neutral after switching
 WASD — Walk    Arrow keys — Look    Hold neutral and press C to recenter"
 
-[node name="Buttons" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Controls/HUD/Panel/VBox" unique_id=1152741502]
 layout_mode = 2
 
-[node name="Mode" type="Button" parent="Controls/HUD/Panel/VBox/Buttons"]
+[node name="Mode" type="Button" parent="Controls/HUD/Panel/VBox/Buttons" unique_id=1827045703]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Switch Walk / Look (M)"
 
-[node name="Recenter" type="Button" parent="Controls/HUD/Panel/VBox/Buttons"]
+[node name="Recenter" type="Button" parent="Controls/HUD/Panel/VBox/Buttons" unique_id=1627599761]
 layout_mode = 2
 focus_mode = 0
 text = "Recenter (C)"
 
-[node name="Reset" type="Button" parent="Controls/HUD/Panel/VBox/Buttons"]
+[node name="Reset" type="Button" parent="Controls/HUD/Panel/VBox/Buttons" unique_id=696100564]
 layout_mode = 2
 focus_mode = 0
 text = "Reset player (R)"
 
-[node name="BackButton" type="Button" parent="Controls/HUD/Panel/VBox/Buttons"]
+[node name="BackButton" type="Button" parent="Controls/HUD/Panel/VBox/Buttons" unique_id=1208682116]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Back to connection (Esc)"
 
-[node name="Inversions" type="HFlowContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Inversions" type="HFlowContainer" parent="Controls/HUD/Panel/VBox" unique_id=120281949]
 layout_mode = 2
 
-[node name="InvertPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
+[node name="InvertPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions" unique_id=54693036]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Reverse walking forward/back"
 
-[node name="InvertRoll" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
+[node name="InvertRoll" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions" unique_id=94560751]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Reverse sideways movement"
 
-[node name="InvertYaw" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
+[node name="InvertYaw" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions" unique_id=1979697681]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Reverse turning left/right"
 
-[node name="InvertLookPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions"]
+[node name="InvertLookPitch" type="CheckBox" parent="Controls/HUD/Panel/VBox/Inversions" unique_id=156526202]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Changes vertical looking only; return to neutral after changing a direction."
 focus_mode = 0
 text = "Reverse look up/down"
-tooltip_text = "Changes vertical looking only; return to neutral after changing a direction."
 
-[node name="Calibration" type="HBoxContainer" parent="Controls/HUD/Panel/VBox"]
+[node name="Calibration" type="HBoxContainer" parent="Controls/HUD/Panel/VBox" unique_id=2026440322]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Controls/HUD/Panel/VBox/Calibration"]
+[node name="Label" type="Label" parent="Controls/HUD/Panel/VBox/Calibration" unique_id=2011656366]
 layout_mode = 2
 text = "Auto recenter interval (0 = off)"
 
-[node name="RecalibrationInterval" type="HSlider" parent="Controls/HUD/Panel/VBox/Calibration"]
+[node name="RecalibrationInterval" type="HSlider" parent="Controls/HUD/Panel/VBox/Calibration" unique_id=412795817]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 24)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Makes your current MUGIC pose neutral each interval, including while tilted. Stale input pauses recalibration."
 focus_mode = 0
 max_value = 60.0
 step = 0.5
 value = 3.0
-tooltip_text = "Makes your current MUGIC pose neutral each interval, including while tilted. Stale input pauses recalibration."
 
-[node name="RecalibrationNumber" type="HBoxContainer" parent="Controls/HUD/Panel/VBox/Calibration"]
+[node name="RecalibrationNumber" type="HBoxContainer" parent="Controls/HUD/Panel/VBox/Calibration" unique_id=1958295269]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 
-[node name="RecalibrationValue" type="Label" parent="Controls/HUD/Panel/VBox/Calibration/RecalibrationNumber"]
+[node name="RecalibrationValue" type="Label" parent="Controls/HUD/Panel/VBox/Calibration/RecalibrationNumber" unique_id=560761734]
 unique_name_in_owner = true
 layout_mode = 2
 text = "3.0"
 
-[node name="Unit" type="Label" parent="Controls/HUD/Panel/VBox/Calibration/RecalibrationNumber"]
+[node name="Unit" type="Label" parent="Controls/HUD/Panel/VBox/Calibration/RecalibrationNumber" unique_id=1179229351]
 layout_mode = 2
 text = "s"
 
-[node name="RecalibrationOff" type="Label" parent="Controls/HUD/Panel/VBox/Calibration"]
+[node name="RecalibrationOff" type="Label" parent="Controls/HUD/Panel/VBox/Calibration" unique_id=1134849939]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(50, 0)
@@ -301,6 +302,5 @@ text = "Off"
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertPitch" to="." method="_on_invert_pitch_toggled"]
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertRoll" to="." method="_on_invert_roll_toggled"]
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertYaw" to="." method="_on_invert_yaw_toggled"]
-[connection signal="value_changed" from="Controls/HUD/Panel/VBox/Calibration/RecalibrationInterval" to="." method="_on_recalibration_interval_changed"]
-
 [connection signal="toggled" from="Controls/HUD/Panel/VBox/Inversions/InvertLookPitch" to="." method="_on_invert_look_pitch_toggled"]
+[connection signal="value_changed" from="Controls/HUD/Panel/VBox/Calibration/RecalibrationInterval" to="." method="_on_recalibration_interval_changed"]

@@ -1,0 +1,273 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/Stove.tscn" id="1_qnge3"]
+[ext_resource type="PackedScene" path="res://scenes/props/Table.tscn" id="2_dqq82"]
+[ext_resource type="PackedScene" path="res://scenes/props/Refrigerator.tscn" id="3_jmce5"]
+[ext_resource type="PackedScene" path="res://scenes/props/Wall Kitchen Cabinet_1.tscn" id="4_ud40p"]
+[ext_resource type="PackedScene" path="res://scenes/props/Wall Kitchen Cabinet_2.tscn" id="5_20l34"]
+[ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_1.tscn" id="6_4fgkg"]
+[ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_3.tscn" id="7_4fgkg"]
+[ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_2.tscn" id="8_sgiek"]
+[ext_resource type="PackedScene" path="res://scenes/props/Kitchen Cabinet_4.tscn" id="9_8vo35"]
+[ext_resource type="PackedScene" path="res://scenes/props/Sink.tscn" id="10_5n0yj"]
+[ext_resource type="PackedScene" path="res://scenes/props/Range Hoods.tscn" id="11_p2cec"]
+[ext_resource type="Script" path="res://scripts/Kitchen/KitchenStationTest.gd" id="12_test"]
+[ext_resource type="Script" path="res://scripts/Kitchen/KitchenStation.gd" id="13_station"]
+[ext_resource type="Script" path="res://scripts/MugicPlayerInput.gd" id="14_motion"]
+[ext_resource type="PackedScene" path="res://scenes/mini games/Timing.tscn" id="15_timing"]
+[ext_resource type="PackedScene" path="res://scenes/mini games/Mixing.tscn" id="16_mixing"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3te3t"]
+albedo_color = Color(0.31172743, 0.28239655, 0.25673208, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ywndi"]
+material = SubResource("StandardMaterial3D_3te3t")
+size = Vector2(10, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fbtli"]
+albedo_color = Color(0.25586882, 0.36102527, 0.36102527, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_mrbec"]
+material = SubResource("StandardMaterial3D_fbtli")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_station_hud"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.09, 0.1, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="KitchenStationTest" type="Node3D" node_paths=PackedStringArray("stations")]
+script = ExtResource("12_test")
+stations = Array[NodePath]([NodePath("Stations/Refrigerator"), NodePath("Stations/Stove"), NodePath("Stations/Sink"), NodePath("Stations/Table")])
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=2046712855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0006842613, -0.0035779476, 0.0026772022)
+mesh = SubResource("PlaneMesh_ywndi")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=338619280]
+transform = Transform3D(1, 0, 0, 0, 0.996003, 0.08931944, 0, -0.08931944, 0.996003, 0, 4.6080575, 6.930225)
+light_energy = 1.789
+
+[node name="Walls" type="Node3D" parent="." unique_id=126076544]
+
+[node name="Wall1" type="MeshInstance3D" parent="Walls" unique_id=1349579527]
+transform = Transform3D(4, 0, 0, 0, -8.742278e-08, -2.12, 0, 2, -9.266814e-08, -0.93000114, 1.3308561, -0.42507488)
+mesh = SubResource("PlaneMesh_mrbec")
+
+[node name="Props" type="Node3D" parent="." unique_id=143478377]
+
+[node name="Stove" parent="Props" unique_id=1715199826 instance=ExtResource("1_qnge3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3121963, 0, 0)
+
+[node name="Table" parent="Props" unique_id=860999214 instance=ExtResource("2_dqq82")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29118848, 0, 2.661891)
+
+[node name="Refrigerator" parent="Props" unique_id=1715055747 instance=ExtResource("3_jmce5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9471948, 0, 0)
+
+[node name="Top Cabinets" type="Node3D" parent="Props" unique_id=512503402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8407267, 0.16497928, 0)
+
+[node name="Wall Kitchen Cabinet_1" parent="Props/Top Cabinets" unique_id=1385297629 instance=ExtResource("4_ud40p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82619226, 1.6891522, 0)
+
+[node name="Wall Kitchen Cabinet_2" parent="Props/Top Cabinets" unique_id=1747685196 instance=ExtResource("5_20l34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2441786, 1.6886675, 0)
+
+[node name="Wall Kitchen Cabinet_3" parent="Props/Top Cabinets" unique_id=1066083162 instance=ExtResource("4_ud40p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33716905, 1.6891522, 0)
+
+[node name="Wall Kitchen Cabinet_4" parent="Props/Top Cabinets" unique_id=525781481 instance=ExtResource("5_20l34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9191827, 1.6886675, 0)
+
+[node name="Bottom Cabinets" type="Node3D" parent="Props" unique_id=183178385]
+
+[node name="Kitchen Cabinet_1" parent="Props/Bottom Cabinets" unique_id=1988040108 instance=ExtResource("6_4fgkg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6767249, 0, 0)
+
+[node name="Kitchen Cabinet_3" parent="Props/Bottom Cabinets" unique_id=268499781 instance=ExtResource("7_4fgkg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.088859, 0, 0)
+
+[node name="Kitchen Cabinet_2" parent="Props/Bottom Cabinets" unique_id=1135246811 instance=ExtResource("8_sgiek")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.50401175, 0, 0)
+
+[node name="Kitchen Cabinet_4" parent="Props/Bottom Cabinets" unique_id=1376695356 instance=ExtResource("9_8vo35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09633553, 0, 0)
+
+[node name="Sink" parent="Props" unique_id=1225094577 instance=ExtResource("10_5n0yj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10010648, 0, 0)
+
+[node name="Range Hoods" parent="Props" unique_id=1958595450 instance=ExtResource("11_p2cec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.319569, 1.8457775, 0)
+
+[node name="Stations" type="Node3D" parent="."]
+
+[node name="Refrigerator" type="Marker3D" parent="Stations"]
+position = Vector3(-2.947, 1.55, 1.5)
+rotation = Vector3(-0.35, 0, 0)
+script = ExtResource("13_station")
+display_name = "Refrigerator"
+
+[node name="Stove" type="Marker3D" parent="Stations" node_paths=PackedStringArray("minigame")]
+position = Vector3(-2.312, 1.58, 1.5)
+rotation = Vector3(-0.5, 0, 0)
+script = ExtResource("13_station")
+display_name = "Stove"
+activity_name = "Pancake flipping"
+minigame = NodePath("../../Activities/Flipping/Viewport/Timing")
+
+[node name="Sink" type="Marker3D" parent="Stations"]
+position = Vector3(0.1, 1.58, 1.5)
+rotation = Vector3(-0.42, 0, 0)
+script = ExtResource("13_station")
+display_name = "Sink"
+
+[node name="Table" type="Marker3D" parent="Stations" node_paths=PackedStringArray("minigame")]
+position = Vector3(-0.291, 1.65, 1.5)
+rotation = Vector3(-0.52, 3.1415927, 0)
+script = ExtResource("13_station")
+display_name = "Table"
+activity_name = "Mixing"
+minigame = NodePath("../../Activities/Mixing/Viewport/Mixing")
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(-2.312, 1.58, 1.5)
+rotation = Vector3(-0.5, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 62.0
+
+[node name="MotionInput" type="Node" parent="."]
+script = ExtResource("14_motion")
+auto_recalibration_seconds = 0.0
+invert_look_pitch = true
+invert_yaw = true
+
+[node name="Activities" type="CanvasLayer" parent="."]
+
+[node name="Flipping" type="SubViewportContainer" parent="Activities"]
+process_mode = 4
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Activities/Flipping"]
+own_world_3d = true
+size = Vector2i(1152, 648)
+render_target_update_mode = 0
+
+[node name="Timing" parent="Activities/Flipping/Viewport" instance=ExtResource("15_timing")]
+
+[node name="Mixing" type="SubViewportContainer" parent="Activities"]
+process_mode = 4
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Activities/Mixing"]
+own_world_3d = true
+size = Vector2i(1152, 648)
+render_target_update_mode = 0
+
+[node name="Mixing" parent="Activities/Mixing/Viewport" instance=ExtResource("16_mixing")]
+
+[node name="Controls" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="StationHUD" type="PanelContainer" parent="Controls"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -150.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_station_hud")
+
+[node name="Rows" type="VBoxContainer" parent="Controls/StationHUD"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StationName" type="Label" parent="Controls/StationHUD/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Stove"
+
+[node name="Buttons" type="HBoxContainer" parent="Controls/StationHUD/Rows"]
+layout_mode = 2
+
+[node name="Previous" type="Button" parent="Controls/StationHUD/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "‹ Previous"
+
+[node name="Play" type="Button" parent="Controls/StationHUD/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Play Pancake flipping"
+
+[node name="Next" type="Button" parent="Controls/StationHUD/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Next ›"
+
+[node name="Hint" type="Label" parent="Controls/StationHUD/Rows"]
+layout_mode = 2
+text = "Swipe or ← / → to switch stations · Enter to play
+Tilt gently or use I J K L to look · C to center"
+
+[node name="ExitTest" type="Button" parent="Controls"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -174.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 54.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Exit test (Esc)"
+
+[node name="ReturnToStation" type="Button" parent="Controls"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -54.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+text = "Back to station (Esc)"
+
+[connection signal="pressed" from="Controls/StationHUD/Rows/Buttons/Previous" to="." method="move_station" binds= [-1]]
+[connection signal="pressed" from="Controls/StationHUD/Rows/Buttons/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Controls/StationHUD/Rows/Buttons/Next" to="." method="move_station" binds= [1]]
+[connection signal="pressed" from="Controls/ExitTest" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Controls/ReturnToStation" to="." method="_on_back_pressed"]

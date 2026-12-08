@@ -192,7 +192,8 @@ func add_player(peer_id):
 
 # Link to Movement Test Scene
 const MOVEMENT_TEST = preload("res://scenes/Joy's Testing.tscn")
-const KITCHEN_TEST = preload("res://scenes/Kitchen.tscn")
+const KITCHEN_TEST = preload("res://scenes/kitchen/Kitchen.tscn")
+const STATION_TEST = preload("res://scenes/kitchen/KitchenStationTest.tscn")
 const CALIBRATION_TUTORIAL = preload("res://scenes/CalibrationTutorial.tscn")
 
 var movement_test: Node3D
@@ -265,6 +266,14 @@ func _on_kitchen_test_pressed() -> void:
 	_open_kitchen()
 
 
+func _on_station_test_pressed() -> void:
+	if is_instance_valid(kitchen_test) or is_instance_valid(movement_test) or is_instance_valid(calibration_tutorial):
+		return
+	mugic.calibrate()
+	kitchen_test = STATION_TEST.instantiate()
+	_show_kitchen_test()
+
+
 func _open_kitchen(profile: Dictionary = {}) -> void:
 	kitchen_test = KITCHEN_TEST.instantiate()
 	if not profile.is_empty():
@@ -273,6 +282,10 @@ func _open_kitchen(profile: Dictionary = {}) -> void:
 			kitchen_test.get_node("KitchenPlayer/MugicInput").use_calibration_profile(profile)
 		else:
 			kitchen_test.get_node("KitchenPlayer/MugicInput").auto_recalibration_seconds = 0.0
+	_show_kitchen_test()
+
+
+func _show_kitchen_test() -> void:
 	kitchen_test.back_requested.connect(_close_kitchen_test, CONNECT_DEFERRED)
 	add_child(kitchen_test)
 	motion_updated.connect(Callable(kitchen_test, "apply_motion"))

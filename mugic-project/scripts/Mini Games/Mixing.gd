@@ -4,6 +4,10 @@ extends MixingMovement
 
 
 func _ready() -> void:
+	restart()
+
+
+func restart() -> void:
 	reset_movement()
 
 
