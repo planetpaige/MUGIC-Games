@@ -90,14 +90,14 @@ tooltip_text = "Hold MUGIC neutral before opening. Keyboard works without a devi
 focus_mode = 0
 text = "Kitchen Movement Test"
 
-[node name="CalibrationTutorialButton" type="Button" parent="ControllerConnectionUI"]
+[node name="CalibrationTutorialButton" type="Button" parent="ControllerConnectionUI" unique_id=98200058]
 layout_mode = 0
 offset_left = 693.0
 offset_top = 140.0
 offset_right = 1107.0
 offset_bottom = 188.0
-text = "Controller setup & practice"
 tooltip_text = "Calibrate your MUGIC or practice with the keyboard."
+text = "Controller setup & practice"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1218079504]
 
@@ -181,9 +181,8 @@ spawn_path = NodePath("../PreviewUI")
 [connection signal="pressed" from="ControllerConnectionUI/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="ControllerConnectionUI/MovementTestScene" to="." method="_on_movement_test_scene_pressed"]
 [connection signal="pressed" from="ControllerConnectionUI/KitchenTest" to="." method="_on_kitchen_test_pressed"]
+[connection signal="pressed" from="ControllerConnectionUI/CalibrationTutorialButton" to="." method="open_calibration_tutorial"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/HostButton" to="." method="_on_host_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/MultiplayerMenu/MarginContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
 [connection signal="area_entered" from="PreviewUI/Area1" to="." method="_on_area_1_area_entered"]
 [connection signal="area_entered" from="PreviewUI/Area2" to="." method="_on_area_2_area_entered"]
-
-[connection signal="pressed" from="ControllerConnectionUI/CalibrationTutorialButton" to="." method="open_calibration_tutorial"]

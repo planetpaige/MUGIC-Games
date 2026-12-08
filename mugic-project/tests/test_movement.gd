@@ -213,12 +213,28 @@ func _test_standalone_egg_cracking() -> void:
 	scene.reset_movement()
 	var parser := MugicParser.new()
 	root.add_child(parser)
-	var neutral := PackedFloat32Array([0, 0, 1, 0, 0, 0])
+	# Tilted resting grip: the vertical axis is shared between X and Z.
+	var neutral := PackedFloat32Array([6, 0, 8, 0, 0, 0])
+	scene.apply_motion({"flick": false})
+	scene.apply_motion({"flick": true, "acc": Vector3(3, 0, 4)})
+	_check(not egg.is_cracked, "A flick without a resting acceleration reference must be ignored")
 	parser.process_packet(neutral)
 	parser.calibrate()
 	scene.apply_motion(parser.process_packet(neutral))
-	scene.apply_motion(parser.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
-	_check(egg.is_cracked and completions[0] == 4, "Existing parser output must complete the standalone jolt")
+	await _wait_ms(270)
+	for rejected in [
+		[14, 0, 2, 0, 0, 0], # Sideways.
+		[9, 0, 12, 0, 0, 0], # Upward.
+		[13, 0, -1, 0, 0, 0], # Downward component, mostly sideways.
+	]:
+		var packet := parser.process_packet(PackedFloat32Array(rejected))
+		_check(packet.flick, "Wrong-direction sample must still pass the parser's generic flick threshold")
+		scene.apply_motion(packet)
+		_check(egg.flick_count == 0 and not egg.is_cracked, "Wrong-direction jolts must leave the egg intact")
+		scene.apply_motion(parser.process_packet(neutral))
+		await _wait_ms(270)
+	scene.apply_motion(parser.process_packet(PackedFloat32Array([3, 0, 4, 0, 0, 0])))
+	_check(egg.is_cracked and completions[0] == 4, "A downward jolt must crack the egg from a tilted grip")
 	scene.animation.advance(0.5)
 	_check(egg.get_node("ShellLeft").position.x < -0.2 and egg.get_node("ShellRight").position.x > 0.2,
 		"Crack animation must separate the two shell halves")
@@ -288,21 +304,22 @@ func _run() -> void:
 	# Exercise the two-flick rule independently of Joy's scene's one-flick override.
 	egg.required_flicks = 2
 	scene.reset_test()
+	var downward_flick := {"flick": true, "acc": Vector3(0, 0, 5), "rest_acc": Vector3(0, 0, 10)}
 
 	main.motion_updated.emit({"pitch": 10.0, "yaw": 20.0, "roll": -30.0, "flick": false})
 	_check(egg.rotation_degrees.is_equal_approx(Vector3(10, 20, -30)), "Parsed orientation must reach object")
-	main.motion_updated.emit({"flick": true})
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
+	main.motion_updated.emit(downward_flick)
 	_check(completions[0] == 0 and egg.flick_count == 1, "One or held flick must not crack egg")
 	_check(scene.get_node("%EggCount").text == "1/2", "First flick must show progress")
 	main.motion_updated.emit({"flick": false})
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
 	_check(egg.flick_count == 1, "Rapid second flick must hit cooldown")
 	await _wait_ms(270)
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
 	_check(egg.flick_count == 1, "Held spike must not count again after cooldown")
 	main.motion_updated.emit({"flick": false})
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
 	_check(completions[0] == 1 and egg.is_cracked, "Two distinct flicks must crack exactly once")
 	_check(scene.get_node("%EggComplete").is_visible_in_tree(), "Completion must update feedback")
 	_check(egg.material_override.albedo_color.is_equal_approx(Color(1.0, 0.7, 0.15)), "Completion must change color")
@@ -310,10 +327,10 @@ func _run() -> void:
 
 	await _key(KEY_R)
 	_check(not egg.is_cracked, "R must reset the egg")
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
 	_check(not egg.is_cracked, "Held flick after reset must not crack new egg")
 	main.motion_updated.emit({"flick": false})
-	main.motion_updated.emit({"flick": true})
+	main.motion_updated.emit(downward_flick)
 	_check(completions[0] == 1 and egg.flick_count == 1, "Reset must require a fresh two-flick sequence")
 	await _key(KEY_R)
 	_check(egg.flick_count == 0, "Reset must clear partial progress")
@@ -362,16 +379,18 @@ func _run() -> void:
 
 	# Feed real parser output into the same production signal route.
 	scene.reset_test()
-	var neutral := PackedFloat32Array([0, 0, 1, 0, 0, 0])
+	var neutral := PackedFloat32Array([0, 0, 10, 0, 0, 0])
+	var downward := PackedFloat32Array([0, 0, 5, 0, 0, 0])
 	main.mugic.process_packet(neutral)
 	main.mugic.calibrate()
 	main.motion_updated.emit(main.mugic.process_packet(neutral))
-	main.motion_updated.emit(main.mugic.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
-	_check(not egg.is_cracked and egg.flick_count == 1, "One parser energy spike must not crack egg")
+	await _wait_ms(270)
+	main.motion_updated.emit(main.mugic.process_packet(downward))
+	_check(not egg.is_cracked and egg.flick_count == 1, "One downward jolt must start the two-jolt sequence")
 	main.motion_updated.emit(main.mugic.process_packet(neutral))
 	await _wait_ms(270)
-	main.motion_updated.emit(main.mugic.process_packet(PackedFloat32Array([9, 0, 1, 0, 0, 0])))
-	_check(egg.is_cracked and completions[0] == 7, "Two parser energy spikes must trigger egg callback")
+	main.motion_updated.emit(main.mugic.process_packet(downward))
+	_check(egg.is_cracked and completions[0] == 7, "Two parsed downward jolts must trigger the egg callback")
 	# Let the parser's delayed flick_direction callback finish before freeing it.
 	await create_timer(0.2).timeout
 	main.free()

@@ -41,8 +41,9 @@ func process_packet(f: PackedFloat32Array) -> Dictionary:
 	var ax := f[0]
 	var ay := f[1]
 	var az := f[2]
+	var acc := Vector3(ax, ay, az)
 
-	_raw = {"energy": ax * ax + ay * ay + az * az}
+	_raw = {"energy": ax * ax + ay * ay + az * az, "acc": acc}
 	var out := {}
 	for a in ["yaw", "pitch", "roll"]:
 		_raw[a] = f[settings[a + "_axis"]]
@@ -61,6 +62,7 @@ func process_packet(f: PackedFloat32Array) -> Dictionary:
 
 	var flicked := _trigger(energy, now)
 	if flicked:
+		out["rest_acc"] = _zero.get("acc", Vector3.ZERO)
 		flicks += 1
 		last_flick_ms = now
 		flick.emit()
@@ -79,7 +81,7 @@ func process_packet(f: PackedFloat32Array) -> Dictionary:
 		out["battery"] = null
 
 	# extras, in case you want them
-	out["acc"] = Vector3(f[0], f[1], f[2])
+	out["acc"] = acc
 	if f.size() >= 16:
 		out["gyro"] = Vector3(f[6], f[7], f[8])
 		out["mag"] = Vector3(f[9], f[10], f[11])

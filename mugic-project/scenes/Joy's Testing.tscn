@@ -157,7 +157,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
 layout_mode = 2
-text = "Flicks"
+text = "Jolts"
 
 [node name="EggCount" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive/ProgressRow"]
 unique_name_in_owner = true
@@ -166,7 +166,7 @@ text = "0/1"
 
 [node name="Hint" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
 layout_mode = 2
-text = "Flick MUGIC or press Space to reach the required count."
+text = "Jolt MUGIC downward or press Space to crack the egg."
 
 [node name="WindowRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
 layout_mode = 2

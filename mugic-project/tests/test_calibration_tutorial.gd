@@ -22,7 +22,7 @@ func _check(condition: bool, description: String) -> void:
 		push_error(description)
 
 
-func _feed(main, pitch := 0.0, yaw := 0.0, roll := 0.0, acceleration := 1.0, delta := 0.05) -> void:
+func _feed(main, pitch := 0.0, yaw := 0.0, roll := 0.0, acceleration := 10.0, delta := 0.05) -> void:
 	# Nonzero physical resting pose; parser roll is inverted.
 	main.motion_updated.emit(main.mugic.process_packet(
 		PackedFloat32Array([0, 0, acceleration, 30 + yaw, 10 + pitch, -5 - roll])))
@@ -71,7 +71,7 @@ func _test_device(main) -> void:
 		_feed(main, 10.0 if sample % 2 else 0.0)
 	_check(not tutorial.calibrated, "Moving during the hold must restart its progress")
 	for sample in range(15):
-		_feed(main, 0, 0, 0, 2.0 if sample % 2 else 1.0)
+		_feed(main, 0, 0, 0, 11.0 if sample % 2 else 10.0)
 	_check(not tutorial.calibrated, "Acceleration changes must interrupt a stable orientation hold")
 	_feed(main)
 	tutorial.tick(0.6)
@@ -112,8 +112,9 @@ func _test_device(main) -> void:
 		tutorial.next_step()
 	_feed(main)
 	_feed(main) # Neutral packet rearms the shared egg receiver.
-	_feed(main, 0, 0, 0, 10)
-	_check(tutorial.step_passed and tutorial.egg.is_cracked, "A parsed flick must complete the shared egg exercise")
+	await create_timer(0.3).timeout # Allow any startup spike to clear the parser cooldown.
+	_feed(main, 0, 0, 0, 5.0)
+	_check(tutorial.step_passed and tutorial.egg.is_cracked, "A parsed downward jolt must complete the shared egg exercise")
 	tutorial.next_step()
 	_check(tutorial.phase == tutorial.Phase.READY, "All exercises must lead to Ready")
 	tutorial.tick(0.6)

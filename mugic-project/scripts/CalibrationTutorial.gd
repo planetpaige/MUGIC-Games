@@ -27,7 +27,7 @@ const STEPS := [
 	["Switch to Look mode", "Press M or the Switch mode button. Look mode keeps your feet still.", "M", "mode", 0, 0.0],
 	["Look up", "Tilt the controller upward, then return to rest. If the dot goes down, toggle Reverse look up/down.", "Up arrow", "look", 1, 1.0],
 	["Look down", "Tilt to look down, then return to rest.", "Down arrow", "look", 1, -1.0],
-	["Crack an egg", "Make one deliberate flick. Cooking actions use their own controls. In the kitchen, M switches between Walk and Look.", "Space", "flick", 0, 0.0],
+	["Crack an egg", "Keep your grip steady and give the controller one quick downward jolt.", "Space", "flick", 0, 0.0],
 ]
 
 var phase := Phase.CALIBRATE

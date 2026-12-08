@@ -174,7 +174,7 @@ text = "0/1"
 
 [node name="Hint" type="Label" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
 layout_mode = 2
-text = "Jolt MUGIC or press Space to reach the required count."
+text = "Jolt MUGIC downward or press Space to crack the egg."
 
 [node name="WindowRow" type="HBoxContainer" parent="TestUI/HUD/Panel/VBox/EggFeedback/EggActive"]
 layout_mode = 2
